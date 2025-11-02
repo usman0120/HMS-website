@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare Plus - Hospital Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .animate-fadeIn { animation: fadeIn 0.6s ease-out; }
+        .animate-slideIn { animation: slideIn 0.5s ease-out; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, #2563eb 0%, #06b6d4 50%, #14b8a6 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
+    
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center text-white font-bold text-xl">M+</div>
+                    <span class="text-2xl font-bold text-gray-800">MediCare<span class="text-blue-600">Plus</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#features" class="text-gray-600 hover:text-blue-600 transition">Features</a>
+                    <a href="#about" class="text-gray-600 hover:text-blue-600 transition">About</a>
+                    <a href="#contact" class="text-gray-600 hover:text-blue-600 transition">Contact</a>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="openLoginModal()" class="px-6 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition font-semibold">Login</button>
+                    <button onclick="openSignupModal()" class="px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:shadow-lg transition font-semibold">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-4 hero-gradient text-white overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="animate-fadeIn">
+                    <div class="inline-block px-4 py-2 bg-white/20 rounded-full backdrop-blur-sm mb-6">
+                        <span class="text-sm font-semibold"><i class="fas fa-star mr-2"></i>Trusted by 50+ Hospitals</span>
+                    </div>
+                    <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">Your Health, Our <span class="text-cyan-300">Priority</span></h1>
+                    <p class="text-xl mb-8 text-blue-100 leading-relaxed">Advanced hospital management system connecting patients with healthcare professionals seamlessly. Experience the future of healthcare today.</p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="openSignupModal()" class="px-8 py-4 bg-white text-blue-600 rounded-xl font-semibold hover:shadow-2xl transition transform hover:scale-105 flex items-center">
+                            <i class="fas fa-rocket mr-2"></i> Get Started
+                        </button>
+                        <button onclick="scrollToFeatures()" class="px-8 py-4 bg-transparent border-2 border-white text-white rounded-xl font-semibold hover:bg-white hover:text-blue-600 transition flex items-center">
+                            <i class="fas fa-play-circle mr-2"></i> Watch Demo
+                        </button>
+                    </div>
+                    <div class="mt-8 flex items-center space-x-6">
+                        <div class="flex items-center">
+                            <i class="fas fa-shield-alt text-cyan-300 text-xl mr-2"></i>
+                            <span class="text-blue-100">HIPAA Compliant</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-bolt text-cyan-300 text-xl mr-2"></i>
+                            <span class="text-blue-100">Fast & Secure</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hidden md:block relative">
+                    <div class="w-full h-96 bg-white/10 backdrop-blur-lg rounded-3xl p-8 glass-effect animate-float relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 w-40 h-40 bg-cyan-400/20 rounded-full"></div>
+                        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-400/20 rounded-full"></div>
+                        
+                        <div class="relative z-10">
+                            <div class="text-6xl mb-4 text-cyan-300">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4">Smart Healthcare Solutions</h3>
+                            <p class="text-blue-100">Modern technology for modern healthcare needs</p>
+                            
+                            <div class="mt-6 grid grid-cols-2 gap-4">
+                                <div class="bg-white/10 p-3 rounded-lg backdrop-blur-sm">
+                                    <i class="fas fa-user-md text-cyan-300 mb-1"></i>
+                                    <p class="text-sm">Expert Doctors</p>
+                                </div>
+                                <div class="bg-white/10 p-3 rounded-lg backdrop-blur-sm">
+                                    <i class="fas fa-calendar-check text-cyan-300 mb-1"></i>
+                                    <p class="text-sm">Easy Booking</p>
+                                </div>
+                                <div class="bg-white/10 p-3 rounded-lg backdrop-blur-sm">
+                                    <i class="fas fa-file-medical text-cyan-300 mb-1"></i>
+                                    <p class="text-sm">Digital Records</p>
+                                </div>
+                                <div class="bg-white/10 p-3 rounded-lg backdrop-blur-sm">
+                                    <i class="fas fa-comments text-cyan-300 mb-1"></i>
+                                    <p class="text-sm">Secure Chat</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Floating elements -->
+                    <div class="absolute top-10 -right-10 w-20 h-20 bg-white/10 rounded-full backdrop-blur-sm animate-pulse"></div>
+                    <div class="absolute bottom-20 -left-10 w-16 h-16 bg-cyan-300/30 rounded-full animate-pulse" style="animation-delay: 0.5s;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center animate-fadeIn">
+                    <div class="text-4xl font-bold text-blue-600 mb-2" id="stat-doctors">0</div>
+                    <div class="text-gray-600">Expert Doctors</div>
+                </div>
+                <div class="text-center animate-fadeIn" style="animation-delay: 0.1s">
+                    <div class="text-4xl font-bold text-cyan-600 mb-2" id="stat-patients">0</div>
+                    <div class="text-gray-600">Happy Patients</div>
+                </div>
+                <div class="text-center animate-fadeIn" style="animation-delay: 0.2s">
+                    <div class="text-4xl font-bold text-teal-600 mb-2" id="stat-appointments">0</div>
+                    <div class="text-gray-600">Appointments</div>
+                </div>
+                <div class="text-center animate-fadeIn" style="animation-delay: 0.3s">
+                    <div class="text-4xl font-bold text-emerald-600 mb-2">24/7</div>
+                    <div class="text-gray-600">Support</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<!-- Features Section -->
+    <section id="features" class="py-20 bg-gradient-to-b from-slate-50 to-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 animate-fadeIn">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Why Choose MediCare Plus?</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">Comprehensive healthcare management at your fingertips with cutting-edge features designed for modern healthcare needs</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-2xl shadow-lg feature-card">
+                    <div class="text-blue-500 text-5xl mb-4">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Expert Doctors</h3>
+                    <p class="text-gray-600 mb-4">Connect with qualified healthcare professionals across multiple specializations with verified credentials.</p>
+                    <ul class="text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Verified credentials</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Multiple specializations</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Patient reviews & ratings</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-lg feature-card" style="animation-delay: 0.1s">
+                    <div class="text-cyan-500 text-5xl mb-4">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Easy Appointments</h3>
+                    <p class="text-gray-600 mb-4">Book, manage, and track your appointments with simple clicks and automated reminders.</p>
+                    <ul class="text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Online scheduling</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Automated reminders</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Reschedule easily</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-lg feature-card" style="animation-delay: 0.2s">
+                    <div class="text-teal-500 text-5xl mb-4">
+                        <i class="fas fa-file-medical-alt"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Digital Health Records</h3>
+                    <p class="text-gray-600 mb-4">Access your medical reports, prescriptions, and health history anytime, anywhere securely.</p>
+                    <ul class="text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Secure cloud storage</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Easy sharing options</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Lifetime access</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-lg feature-card" style="animation-delay: 0.3s">
+                    <div class="text-indigo-500 text-5xl mb-4">
+                        <i class="fas fa-comment-medical"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Secure Messaging</h3>
+                    <p class="text-gray-600 mb-4">Communicate directly with your healthcare providers through our encrypted messaging system.</p>
+                    <ul class="text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> End-to-end encryption</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> File sharing capability</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Read receipts</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-lg feature-card" style="animation-delay: 0.4s">
+                    <div class="text-purple-500 text-5xl mb-4">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Prescription Management</h3>
+                    <p class="text-gray-600 mb-4">Keep track of all your medications, dosage schedules, and refill reminders in one place.</p>
+                    <ul class="text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Dosage reminders</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Refill alerts</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Side effects tracking</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-lg feature-card" style="animation-delay: 0.5s">
+                    <div class="text-amber-500 text-5xl mb-4">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Billing & Insurance</h3>
+                    <p class="text-gray-600 mb-4">Streamlined billing process with insurance claim support and transparent pricing.</p>
+                    <ul class="text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Insurance integration</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Transparent pricing</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Payment history</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="mb-4">
+                <span class="text-2xl font-bold">MediCare<span class="text-blue-400">Plus</span></span>
+            </div>
+            <p class="text-gray-400 mb-4">© 2025 MediCare Plus. All rights reserved.</p>
+            <div class="flex justify-center space-x-6">
+                <a href="#" class="text-gray-400 hover:text-white transition">Privacy Policy</a>
+                <a href="#" class="text-gray-400 hover:text-white transition">Terms of Service</a>
+                <a href="#" class="text-gray-400 hover:text-white transition">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 animate-fadeIn">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Welcome Back</h2>
+                <button onclick="closeLoginModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            <form onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Username</label>
+                    <input type="text" id="loginUsername" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter username">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Password</label>
+                    <input type="password" id="loginPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter password">
+                </div>
+                <div class="flex items-center justify-between mb-6">
+                    <label class="flex items-center">
+                        <input type="checkbox" class="mr-2">
+                        <span class="text-sm text-gray-600">Remember me</span>
+                    </label>
+                    <a href="#" class="text-sm text-blue-600 hover:underline">Forgot password?</a>
+                </div>
+                <button type="submit" class="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg font-semibold hover:shadow-lg transition">Login</button>
+            </form>
+            <div class="mt-6 text-center">
+                <p class="text-gray-600">Don't have an account? <button onclick="switchToSignup()" class="text-blue-600 font-semibold hover:underline">Sign up</button></p>
+            </div>
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <p class="text-sm text-gray-500 text-center mb-3">Demo Credentials:</p>
+                <div class="text-xs text-gray-600 space-y-1">
+                    <div><strong>Admin:</strong> admin / admin123</div>
+                    <div><strong>Doctor:</strong> dr.smith / doctor123</div>
+                    <div><strong>Patient:</strong> patient1 / patient123</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-8 my-8 animate-fadeIn">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Create Account</h2>
+                <button onclick="closeSignupModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            
+            <!-- Role Selection -->
+            <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-3">I am a:</label>
+                <div class="grid grid-cols-2 gap-4">
+                    <button type="button" onclick="selectRole('doctor')" class="role-btn p-4 border-2 border-gray-300 rounded-lg hover:border-blue-500 transition" data-role="doctor">
+                        <div class="text-3xl mb-2">👨‍⚕️</div>
+                        <div class="font-semibold">Doctor</div>
+                    </button>
+                    <button type="button" onclick="selectRole('patient')" class="role-btn p-4 border-2 border-gray-300 rounded-lg hover:border-emerald-500 transition" data-role="patient">
+                        <div class="text-3xl mb-2">👤</div>
+                        <div class="font-semibold">Patient</div>
+                    </button>
+                </div>
+            </div>
+
+            <form onsubmit="handleSignup(event)" id="signupForm">
+                <input type="hidden" id="signupRole" required>
+                
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Full Name *</label>
+                        <input type="text" id="signupFullName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="John Doe">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Username *</label>
+                        <input type="text" id="signupUsername" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="johndoe">
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Email *</label>
+                        <input type="email" id="signupEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="john@example.com">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Phone *</label>
+                        <input type="tel" id="signupPhone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="+1234567890">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Password *</label>
+                    <input type="password" id="signupPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Min 6 characters">
+                    <div class="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div id="passwordStrength" class="h-full bg-red-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Doctor-specific fields -->
+                <div id="doctorFields" class="hidden">
+                    <div class="grid md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Specialization *</label>
+                            <select id="signupSpecialization" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select...</option>
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="Orthopedics">Orthopedics</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Dermatology">Dermatology</option>
+                                <option value="General Medicine">General Medicine</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Experience *</label>
+                            <input type="text" id="signupExperience" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="5 years">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-semibold mb-2">Qualification *</label>
+                        <input type="text" id="signupQualification" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="MD, MBBS">
+                    </div>
+                </div>
+
+                <!-- Patient-specific fields -->
+                <div id="patientFields" class="hidden">
+                    <div class="grid md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Age *</label>
+                            <input type="number" id="signupAge" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="25">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Gender *</label>
+                            <select id="signupGender" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select...</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Blood Group *</label>
+                            <select id="signupBloodGroup" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select...</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-semibold mb-2">Address</label>
+                        <input type="text" id="signupAddress" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="123 Main St, City">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg font-semibold hover:shadow-lg transition">Create Account</button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-gray-600">Already have an account? <button onclick="switchToLogin()" class="text-blue-600 font-semibold hover:underline">Login</button></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 right-4 z-50 animate-slideIn">
+        <div class="bg-white rounded-lg shadow-2xl p-4 flex items-center space-x-3 min-w-[300px]">
+            <div id="toastIcon" class="text-2xl"></div>
+            <div>
+                <div id="toastTitle" class="font-semibold text-gray-800"></div>
+                <div id="toastMessage" class="text-sm text-gray-600"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-8 flex flex-col items-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mb-4"></div>
+            <p class="text-gray-700 font-semibold">Processing...</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize demo data
+        function initializeDemoData() {
+            if (!localStorage.getItem('hms_users')) {
+                const demoUsers = [
+                    {
+                        id: 'user_1',
+                        username: 'admin',
+                        password: 'admin123',
+                        role: 'admin',
+                        fullName: 'System Administrator',
+                        email: 'admin@hospital.com',
+                        phone: '+1234567890',
+                        avatar: '👨‍💼',
+                        createdAt: new Date().toISOString(),
+                        lastLogin: new Date().toISOString()
+                    },
+                    {
+                        id: 'user_2',
+                        username: 'dr.smith',
+                        password: 'doctor123',
+                        role: 'doctor',
+                        fullName: 'Dr. John Smith',
+                        email: 'john.smith@hospital.com',
+                        specialization: 'Cardiology',
+                        phone: '+1234567890',
+                        experience: '10 years',
+                        qualification: 'MD, MBBS',
+                        consultationFee: '150',
+                        rating: '4.8',
+                        totalPatients: '0',
+                        avatar: '👨‍⚕️',
+                        status: 'active',
+                        createdAt: new Date().toISOString(),
+                        lastLogin: new Date().toISOString()
+                    },
+                    {
+                        id: 'user_3',
+                        username: 'patient1',
+                        password: 'patient123',
+                        role: 'patient',
+                        fullName: 'Alice Johnson',
+                        email: 'alice.j@email.com',
+                        phone: '+1987654321',
+                        age: '35',
+                        gender: 'Female',
+                        address: '123 Main St, City',
+                        bloodGroup: 'O+',
+                        avatar: '👩',
+                        medicalHistory: 'None',
+                        allergies: 'None',
+                        insuranceId: '',
+                        status: 'active',
+                        createdAt: new Date().toISOString(),
+                        lastLogin: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem('hms_users', JSON.stringify(demoUsers));
+            }
+
+            if (!localStorage.getItem('hms_appointments')) {
+                localStorage.setItem('hms_appointments', JSON.stringify([]));
+            }
+
+            if (!localStorage.getItem('hms_reports')) {
+                localStorage.setItem('hms_reports', JSON.stringify([]));
+            }
+
+            if (!localStorage.getItem('hms_notifications')) {
+                localStorage.setItem('hms_notifications', JSON.stringify([]));
+            }
+        }
+
+        // Check if user is already logged in
+        function checkAuth() {
+            const currentUser = JSON.parse(localStorage.getItem('hms_currentUser'));
+            if (currentUser) {
+                window.location.href = `${currentUser.role}.html`;
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            
+            const doctors = users.filter(u => u.role === 'doctor').length;
+            const patients = users.filter(u => u.role === 'patient').length;
+            
+            animateCounter('stat-doctors', doctors);
+            animateCounter('stat-patients', patients);
+            animateCounter('stat-appointments', appointments.length);
+        }
+
+        function animateCounter(id, target) {
+            const element = document.getElementById(id);
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 20);
+        }
+
+        // Modal functions
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        function openSignupModal() {
+            document.getElementById('signupModal').classList.remove('hidden');
+        }
+
+        function closeSignupModal() {
+            document.getElementById('signupModal').classList.add('hidden');
+            document.getElementById('signupForm').reset();
+            document.getElementById('doctorFields').classList.add('hidden');
+            document.getElementById('patientFields').classList.add('hidden');
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'border-emerald-500', 'bg-blue-50', 'bg-emerald-50');
+                btn.classList.add('border-gray-300');
+            });
+        }
+
+        function switchToSignup() {
+            closeLoginModal();
+            openSignupModal();
+        }
+
+        function switchToLogin() {
+            closeSignupModal();
+            openLoginModal();
+        }
+
+        // Role selection
+        function selectRole(role) {
+            document.getElementById('signupRole').value = role;
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'border-emerald-500', 'bg-blue-50', 'bg-emerald-50');
+                btn.classList.add('border-gray-300');
+            });
+            
+            const selectedBtn = document.querySelector(`[data-role="${role}"]`);
+            if (role === 'doctor') {
+                selectedBtn.classList.remove('border-gray-300');
+                selectedBtn.classList.add('border-blue-500', 'bg-blue-50');
+                document.getElementById('doctorFields').classList.remove('hidden');
+                document.getElementById('patientFields').classList.add('hidden');
+                document.getElementById('signupSpecialization').required = true;
+                document.getElementById('signupExperience').required = true;
+                document.getElementById('signupQualification').required = true;
+                document.getElementById('signupAge').required = false;
+                document.getElementById('signupGender').required = false;
+                document.getElementById('signupBloodGroup').required = false;
+            } else {
+                selectedBtn.classList.remove('border-gray-300');
+                selectedBtn.classList.add('border-emerald-500', 'bg-emerald-50');
+                document.getElementById('patientFields').classList.remove('hidden');
+                document.getElementById('doctorFields').classList.add('hidden');
+                document.getElementById('signupAge').required = true;
+                document.getElementById('signupGender').required = true;
+                document.getElementById('signupBloodGroup').required = true;
+                document.getElementById('signupSpecialization').required = false;
+                document.getElementById('signupExperience').required = false;
+                document.getElementById('signupQualification').required = false;
+            }
+        }
+
+        // Password strength checker
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('signupPassword');
+            if (passwordInput) {
+                passwordInput.addEventListener('input', function() {
+                    const password = this.value;
+                    const strength = document.getElementById('passwordStrength');
+                    let score = 0;
+                    
+                    if (password.length >= 6) score += 25;
+                    if (password.length >= 10) score += 25;
+                    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 25;
+                    if (/\d/.test(password)) score += 25;
+                    
+                    strength.style.width = score + '%';
+                    if (score <= 25) {
+                        strength.className = 'h-full bg-red-500 transition-all duration-300';
+                    } else if (score <= 50) {
+                        strength.className = 'h-full bg-orange-500 transition-all duration-300';
+                    } else if (score <= 75) {
+                        strength.className = 'h-full bg-yellow-500 transition-all duration-300';
+                    } else {
+                        strength.className = 'h-full bg-green-500 transition-all duration-300';
+                    }
+                });
+            }
+        });
+
+        // Handle Login
+        function handleLogin(e) {
+            e.preventDefault();
+            showLoading();
+            
+            setTimeout(() => {
+                const username = document.getElementById('loginUsername').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                
+                const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+                const user = users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    user.lastLogin = new Date().toISOString();
+                    localStorage.setItem('hms_users', JSON.stringify(users));
+                    
+                    const currentUser = {
+                        id: user.id,
+                        username: user.username,
+                        role: user.role,
+                        fullName: user.fullName,
+                        email: user.email,
+                        avatar: user.avatar
+                    };
+                    localStorage.setItem('hms_currentUser', JSON.stringify(currentUser));
+                    
+                    hideLoading();
+                    showToast('Success', 'Login successful! Redirecting...', 'success');
+                    
+                    setTimeout(() => {
+                        window.location.href = `${user.role}.html`;
+                    }, 1500);
+                } else {
+                    hideLoading();
+                    showToast('Error', 'Invalid username or password', 'error');
+                }
+            }, 1000);
+        }
+
+        // Handle Signup
+        function handleSignup(e) {
+            e.preventDefault();
+            showLoading();
+            
+            setTimeout(() => {
+                const role = document.getElementById('signupRole').value;
+                
+                if (!role) {
+                    hideLoading();
+                    showToast('Error', 'Please select your role', 'error');
+                    return;
+                }
+                
+                const username = document.getElementById('signupUsername').value.trim();
+                const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+                
+                if (users.find(u => u.username === username)) {
+                    hideLoading();
+                    showToast('Error', 'Username already exists', 'error');
+                    return;
+                }
+                
+                const newUser = {
+                    id: 'user_' + Date.now(),
+                    username: username,
+                    password: document.getElementById('signupPassword').value,
+                    role: role,
+                    fullName: document.getElementById('signupFullName').value.trim(),
+                    email: document.getElementById('signupEmail').value.trim(),
+                    phone: document.getElementById('signupPhone').value.trim(),
+                    status: 'active',
+                    createdAt: new Date().toISOString(),
+                    lastLogin: new Date().toISOString()
+                };
+                
+                if (role === 'doctor') {
+                    newUser.specialization = document.getElementById('signupSpecialization').value;
+                    newUser.experience = document.getElementById('signupExperience').value.trim();
+                    newUser.qualification = document.getElementById('signupQualification').value.trim();
+                    newUser.consultationFee = '100';
+                    newUser.rating = '5.0';
+                    newUser.totalPatients = '0';
+                    newUser.avatar = '👨‍⚕️';
+                } else {
+                    newUser.age = document.getElementById('signupAge').value;
+                    newUser.gender = document.getElementById('signupGender').value;
+                    newUser.bloodGroup = document.getElementById('signupBloodGroup').value;
+                    newUser.address = document.getElementById('signupAddress').value.trim();
+                    newUser.medicalHistory = 'None';
+                    newUser.allergies = 'None';
+                    newUser.insuranceId = '';
+                    newUser.avatar = newUser.gender === 'Female' ? '👩' : '👨';
+                }
+                
+                users.push(newUser);
+                localStorage.setItem('hms_users', JSON.stringify(users));
+                
+                const currentUser = {
+                    id: newUser.id,
+                    username: newUser.username,
+                    role: newUser.role,
+                    fullName: newUser.fullName,
+                    email: newUser.email,
+                    avatar: newUser.avatar
+                };
+                localStorage.setItem('hms_currentUser', JSON.stringify(currentUser));
+                
+                hideLoading();
+                showToast('Success', 'Account created successfully! Redirecting...', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = `${newUser.role}.html`;
+                }, 1500);
+            }, 1000);
+        }
+
+        // Toast notification
+        function showToast(title, message, type) {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            toastIcon.textContent = icons[type] || icons.info;
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Loading overlay
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        // Smooth scroll
+        function scrollToFeatures() {
+            document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            initializeDemoData();
+            checkAuth();
+            updateStats();
+        });
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            const loginModal = document.getElementById('loginModal');
+            const signupModal = document.getElementById('signupModal');
+            
+            if (event.target === loginModal) {
+                closeLoginModal();
+            }
+            if (event.target === signupModal) {
+                closeSignupModal();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - MediCare Plus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .animate-fadeIn { animation: fadeIn 0.6s ease-out; }
+        .animate-slideIn { animation: slideIn 0.3s ease-out; }
+        .sidebar-collapsed { width: 80px; }
+        .sidebar-expanded { width: 260px; }
+        .rating-stars {
+            display: inline-flex;
+            direction: row;
+        }
+        .rating-stars .star {
+            color: #d1d5db;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        .rating-stars .star.active {
+            color: #fbbf24;
+        }
+        .notification-dot {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 12px;
+            height: 12px;
+            background-color: #ef4444;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-full bg-gradient-to-br from-blue-600 to-cyan-600 text-white sidebar-expanded transition-all duration-300 z-40">
+        <div class="p-6 border-b border-blue-500">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white bg-opacity-20 rounded-lg flex items-center justify-center font-bold text-xl">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <span id="sidebarTitle" class="text-xl font-bold">Doctor Panel</span>
+                </div>
+                <button onclick="toggleSidebar()" class="hover:bg-white hover:bg-opacity-10 p-2 rounded-lg transition">
+                    <span id="toggleIcon">☰</span>
+                </button>
+            </div>
+        </div>
+        
+        <nav class="p-4 space-y-2">
+            <a href="#" onclick="showSection('dashboard')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="dashboard">
+                <span class="text-xl"><i class="fas fa-chart-bar"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="#" onclick="showSection('appointments')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="appointments">
+                <span class="text-xl"><i class="fas fa-calendar-alt"></i></span>
+                <span class="nav-text">Appointments</span>
+            </a>
+            <a href="#" onclick="showSection('patients')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="patients">
+                <span class="text-xl"><i class="fas fa-user-injured"></i></span>
+                <span class="nav-text">My Patients</span>
+            </a>
+            <a href="#" onclick="showSection('reports')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="reports">
+                <span class="text-xl"><i class="fas fa-file-medical"></i></span>
+                <span class="nav-text">Medical Reports</span>
+            </a>
+            <a href="#" onclick="showSection('messages')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition relative" data-section="messages">
+                <span class="text-xl"><i class="fas fa-comments"></i></span>
+                <span class="nav-text">Messages</span>
+                <span id="messageBadge" class="hidden absolute right-4 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+            </a>
+            <a href="#" onclick="showSection('ratings')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="ratings">
+                <span class="text-xl"><i class="fas fa-star"></i></span>
+                <span class="nav-text">My Ratings</span>
+            </a>
+            <a href="#" onclick="showSection('profile')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="profile">
+                <span class="text-xl"><i class="fas fa-user-cog"></i></span>
+                <span class="nav-text">My Profile</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div id="mainContent" class="ml-[260px] transition-all duration-300">
+        
+        <!-- Top Navbar -->
+        <nav class="bg-white shadow-md sticky top-0 z-30">
+            <div class="px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Doctor Dashboard</h1>
+                        <p class="text-sm text-gray-600">Manage your patients and appointments</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <button onclick="toggleNotifications()" class="relative p-2 hover:bg-gray-100 rounded-lg transition">
+                                <span class="text-2xl text-gray-600"><i class="fas fa-bell"></i></span>
+                                <span id="notificationCount" class="absolute top-0 right-0 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center hidden">0</span>
+                            </button>
+                            <div id="notificationPanel" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl z-40 border border-gray-200">
+                                <div class="p-4 border-b border-gray-200">
+                                    <h3 class="font-semibold text-gray-800">Notifications</h3>
+                                </div>
+                                <div id="notificationList" class="max-h-80 overflow-y-auto p-2">
+                                    <!-- Notifications will be populated here -->
+                                </div>
+                                <div class="p-2 border-t border-gray-200 text-center">
+                                    <button onclick="clearAllNotifications()" class="text-sm text-blue-600 hover:underline">Clear All</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="text-right">
+                                <div class="font-semibold text-gray-800" id="doctorName">Dr. Smith</div>
+                                <div class="text-sm text-gray-500" id="doctorSpec">Cardiology</div>
+                                <div class="flex items-center mt-1">
+                                    <div class="rating-stars">
+                                        <span class="star active"><i class="fas fa-star"></i></span>
+                                        <span class="star active"><i class="fas fa-star"></i></span>
+                                        <span class="star active"><i class="fas fa-star"></i></span>
+                                        <span class="star active"><i class="fas fa-star"></i></span>
+                                        <span class="star"><i class="fas fa-star"></i></span>
+                                    </div>
+                                    <span class="ml-1 text-sm text-gray-600" id="doctorRating">4.0</span>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center text-white text-xl">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                        </div>
+                        <button onclick="handleLogout()" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition font-semibold">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Section -->
+        <section id="dashboardSection" class="p-6">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1 animate-fadeIn">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-3xl text-blue-500"><i class="fas fa-calendar-day"></i></div>
+                        <div class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-sm font-semibold">Today</div>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2" id="todayAppointments">0</div>
+                    <div class="text-gray-600">Today's Appointments</div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1 animate-fadeIn" style="animation-delay: 0.1s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-3xl text-emerald-500"><i class="fas fa-user-injured"></i></div>
+                        <div class="px-3 py-1 bg-emerald-100 text-emerald-600 rounded-full text-sm font-semibold">Total</div>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2" id="totalPatients">0</div>
+                    <div class="text-gray-600">Total Patients</div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1 animate-fadeIn" style="animation-delay: 0.2s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-3xl text-purple-500"><i class="fas fa-file-medical"></i></div>
+                        <div class="px-3 py-1 bg-purple-100 text-purple-600 rounded-full text-sm font-semibold">Created</div>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2" id="totalReports">0</div>
+                    <div class="text-gray-600">Medical Reports</div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1 animate-fadeIn" style="animation-delay: 0.3s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-3xl text-amber-500"><i class="fas fa-star"></i></div>
+                        <div class="px-3 py-1 bg-amber-100 text-amber-600 rounded-full text-sm font-semibold">Rating</div>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2" id="doctorRating">5.0</div>
+                    <div class="text-gray-600">Average Rating</div>
+                </div>
+            </div>
+
+            <!-- Today's Schedule & Quick Actions -->
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Today's Schedule -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">Today's Schedule</h3>
+                        <span class="text-sm text-gray-500" id="todayDate"></span>
+                    </div>
+                    <div id="todayScheduleList" class="space-y-3">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <button onclick="showSection('appointments')" class="w-full px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:shadow-lg transition text-left flex items-center space-x-3">
+                            <span class="text-2xl"><i class="fas fa-calendar-alt"></i></span>
+                            <span class="font-semibold">View All Appointments</span>
+                        </button>
+                        <button onclick="showSection('reports'); openAddReportModal()" class="w-full px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg hover:shadow-lg transition text-left flex items-center space-x-3">
+                            <span class="text-2xl"><i class="fas fa-plus"></i></span>
+                            <span class="font-semibold">Create Medical Report</span>
+                        </button>
+                        <button onclick="showSection('patients')" class="w-full px-4 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg hover:shadow-lg transition text-left flex items-center space-x-3">
+                            <span class="text-2xl"><i class="fas fa-user-injured"></i></span>
+                            <span class="font-semibold">View My Patients</span>
+                        </button>
+                        <button onclick="showSection('messages')" class="w-full px-4 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 text-white rounded-lg hover:shadow-lg transition text-left flex items-center space-x-3">
+                            <span class="text-2xl"><i class="fas fa-comments"></i></span>
+                            <span class="font-semibold">Check Messages</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Appointments Section -->
+        <section id="appointmentsSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">My Appointments</h2>
+                        <p class="text-gray-600">Manage your appointment schedule</p>
+                    </div>
+                </div>
+
+                <!-- Filter -->
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <select id="appointmentStatusFilter" onchange="filterAppointments()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">All Status</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <input type="date" id="appointmentDateFilter" onchange="filterAppointments()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- Appointments List -->
+                <div id="appointmentsList" class="space-y-4">
+                    <!-- Will be populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Patients Section -->
+        <section id="patientsSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">My Patients</h2>
+                        <p class="text-gray-600">Patients under your care</p>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="mb-6">
+                    <input type="text" id="patientSearch" onkeyup="filterPatients()" placeholder="Search patients..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- Patients Grid -->
+                <div id="patientsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Will be populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reportsSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Medical Reports</h2>
+                        <p class="text-gray-600">Create and manage medical reports</p>
+                    </div>
+                    <button onclick="openAddReportModal()" class="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:shadow-lg transition font-semibold flex items-center space-x-2">
+                        <span><i class="fas fa-plus"></i></span>
+                        <span>Create Report</span>
+                    </button>
+                </div>
+
+                <!-- Reports List -->
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Diagnosis</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Messages Section -->
+        <section id="messagesSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Secure Messaging</h2>
+                        <p class="text-gray-600">Communicate with your patients</p>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Conversations List -->
+                    <div class="md:col-span-1 border border-gray-200 rounded-xl p-4">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Conversations</h3>
+                        <div id="conversationsList" class="space-y-2 max-h-96 overflow-y-auto">
+                            <!-- Conversations will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Message Thread -->
+                    <div class="md:col-span-2 border border-gray-200 rounded-xl p-4">
+                        <div id="selectedConversation" class="hidden">
+                            <div class="flex justify-between items-center mb-4 pb-2 border-b">
+                                <h3 id="conversationTitle" class="text-lg font-bold text-gray-800"></h3>
+                                <button onclick="closeConversation()" class="text-gray-500 hover:text-gray-700">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div id="messageThread" class="space-y-4 mb-4 max-h-96 overflow-y-auto p-2">
+                                <!-- Messages will be populated here -->
+                            </div>
+                            <div class="flex space-x-2">
+                                <input type="text" id="messageInput" placeholder="Type your message..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <button onclick="sendMessage()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="noConversationSelected" class="text-center py-12 text-gray-500">
+                            <i class="fas fa-comments text-4xl mb-4"></i>
+                            <p>Select a conversation to view messages</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ratings Section -->
+        <section id="ratingsSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">My Ratings & Reviews</h2>
+                        <p class="text-gray-600">See what your patients think about your service</p>
+                    </div>
+                </div>
+
+                <!-- Rating Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-blue-50 p-6 rounded-xl text-center">
+                        <div class="text-4xl font-bold text-blue-600 mb-2" id="averageRating">0.0</div>
+                        <div class="text-gray-600">Average Rating</div>
+                        <div class="rating-stars justify-center mt-2" id="averageRatingStars">
+                            <span class="star"><i class="fas fa-star"></i></span>
+                            <span class="star"><i class="fas fa-star"></i></span>
+                            <span class="star"><i class="fas fa-star"></i></span>
+                            <span class="star"><i class="fas fa-star"></i></span>
+                            <span class="star"><i class="fas fa-star"></i></span>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-50 p-6 rounded-xl text-center">
+                        <div class="text-4xl font-bold text-emerald-600 mb-2" id="totalRatings">0</div>
+                        <div class="text-gray-600">Total Ratings</div>
+                    </div>
+                    <div class="bg-amber-50 p-6 rounded-xl text-center">
+                        <div class="text-4xl font-bold text-amber-600 mb-2" id="fiveStarRatings">0</div>
+                        <div class="text-gray-600">5-Star Ratings</div>
+                    </div>
+                </div>
+
+                <!-- Rating Distribution -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Rating Distribution</h3>
+                    <div id="ratingDistribution" class="space-y-2">
+                        <!-- Rating bars will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Patient Reviews -->
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Patient Reviews</h3>
+                    <div id="patientReviews" class="space-y-4">
+                        <!-- Reviews will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profileSection" class="hidden p-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">My Profile</h2>
+                    
+                    <div class="flex items-center space-x-6 mb-8 pb-8 border-b">
+                        <div class="w-24 h-24 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center text-white text-5xl">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-800" id="profileName">Dr. Smith</h3>
+                            <p class="text-gray-600" id="profileSpec">Cardiology</p>
+                            <div class="flex items-center mt-2">
+                                <div class="rating-stars">
+                                    <span class="star active"><i class="fas fa-star"></i></span>
+                                    <span class="star active"><i class="fas fa-star"></i></span>
+                                    <span class="star active"><i class="fas fa-star"></i></span>
+                                    <span class="star active"><i class="fas fa-star"></i></span>
+                                    <span class="star"><i class="fas fa-star"></i></span>
+                                </div>
+                                <span class="ml-2 text-gray-600" id="profileRating">4.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onsubmit="updateProfile(event)">
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                                <input type="text" id="profileFullName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                                <input type="email" id="profileEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Phone</label>
+                                <input type="tel" id="profilePhone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Specialization</label>
+                                <select id="profileSpecialization" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="Cardiology">Cardiology</option>
+                                    <option value="Neurology">Neurology</option>
+                                    <option value="Orthopedics">Orthopedics</option>
+                                    <option value="Pediatrics">Pediatrics</option>
+                                    <option value="Dermatology">Dermatology</option>
+                                    <option value="General Medicine">General Medicine</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Experience</label>
+                                <input type="text" id="profileExperience" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Qualification</label>
+                                <input type="text" id="profileQualification" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Consultation Fee ($)</label>
+                            <input type="number" id="profileFee" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Bio/Description</label>
+                            <textarea id="profileBio" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Tell patients about your expertise and approach..."></textarea>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Change Password <span class="text-sm text-gray-500">(leave empty to keep current)</span></label>
+                            <input type="password" id="profilePassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="New password">
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-8 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:shadow-lg transition font-semibold">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Add/Edit Report Modal -->
+    <div id="reportModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-8 my-8 animate-fadeIn">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800" id="reportModalTitle">Create Medical Report</h2>
+                <button onclick="closeReportModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            <form onsubmit="saveReportForm(event)" id="reportForm">
+                <input type="hidden" id="reportId">
+                <input type="hidden" id="reportAppointmentId">
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Select Patient *</label>
+                    <select id="reportPatientId" required onchange="loadPatientInfo()" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Choose a patient...</option>
+                    </select>
+                </div>
+
+                <div id="patientInfo" class="hidden mb-6 p-4 bg-blue-50 rounded-lg">
+                    <h4 class="font-semibold text-gray-800 mb-2">Patient Information</h4>
+                    <div class="grid md:grid-cols-3 gap-4 text-sm">
+                        <div><span class="text-gray-600">Age:</span> <span id="patInfoAge" class="font-semibold"></span></div>
+                        <div><span class="text-gray-600">Gender:</span> <span id="patInfoGender" class="font-semibold"></span></div>
+                        <div><span class="text-gray-600">Blood Group:</span> <span id="patInfoBlood" class="font-semibold"></span></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Report Type *</label>
+                    <select id="reportType" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Select...</option>
+                        <option value="Consultation Report">Consultation Report</option>
+                        <option value="Follow-up Report">Follow-up Report</option>
+                        <option value="Lab Report">Lab Report</option>
+                        <option value="Prescription">Prescription</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Vital Signs</label>
+                    <div class="grid md:grid-cols-4 gap-4">
+                        <input type="text" id="vitalBP" placeholder="BP (120/80)" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="text" id="vitalHR" placeholder="Heart Rate (72)" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="text" id="vitalTemp" placeholder="Temp (98.6°F)" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="text" id="vitalWeight" placeholder="Weight (65 kg)" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Diagnosis *</label>
+                    <textarea id="reportDiagnosis" required rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter diagnosis details..."></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Prescription</label>
+                    <textarea id="reportPrescription" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Medicine name, dosage, frequency, duration..."></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Lab Tests Recommended</label>
+                    <input type="text" id="reportLabTests" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., Blood Test, X-Ray, ECG">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Additional Notes</label>
+                    <textarea id="reportNotes" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Any additional observations or recommendations..."></textarea>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">Follow-up Date</label>
+                    <input type="date" id="reportFollowUp" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="flex justify-end space-x-4">
+                    <button type="button" onclick="closeReportModal()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold">Cancel</button>
+                    <button type="submit" class="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:shadow-lg transition font-semibold">Save Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Report Modal -->
+    <div id="viewReportModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-8 my-8 animate-fadeIn">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Medical Report Details</h2>
+                <button onclick="closeViewReportModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            <div id="viewReportContent">
+                <!-- Will be populated by JS -->
+            </div>
+            <div class="flex justify-end space-x-4 mt-6">
+                <button onclick="closeViewReportModal()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 right-4 z-50 animate-slideIn">
+        <div class="bg-white rounded-lg shadow-2xl p-4 flex items-center space-x-3 min-w-[300px]">
+            <div id="toastIcon" class="text-2xl"></div>
+            <div>
+                <div id="toastTitle" class="font-semibold text-gray-800"></div>
+                <div id="toastMessage" class="text-sm text-gray-600"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let allPatients = [];
+        let currentConversation = null;
+
+        // Check authentication
+        function checkAuth() {
+            const user = JSON.parse(localStorage.getItem('hms_currentUser'));
+            if (!user || user.role !== 'doctor') {
+                window.location.href = 'index.html';
+                return;
+            }
+            currentUser = user;
+            
+            // Load full doctor data
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const doctor = users.find(u => u.id === user.id);
+            if (doctor) {
+                currentUser = doctor;
+                document.getElementById('doctorName').textContent = doctor.fullName;
+                document.getElementById('doctorSpec').textContent = doctor.specialization;
+                document.getElementById('doctorRating').textContent = doctor.rating || '5.0';
+                
+                // Update rating stars in header
+                updateRatingStars('doctorRating', doctor.rating || '5.0');
+            }
+        }
+
+        // Update rating stars
+        function updateRatingStars(elementId, rating) {
+            const starsContainer = document.getElementById(elementId);
+            if (!starsContainer) return;
+            
+            const stars = starsContainer.querySelectorAll('.star');
+            const numericRating = parseFloat(rating);
+            
+            stars.forEach((star, index) => {
+                if (index < Math.floor(numericRating)) {
+                    star.classList.add('active');
+                } else if (index < numericRating) {
+                    // For half stars (not implemented in this simple version)
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // Initialize
+        function init() {
+            checkAuth();
+            loadDashboard();
+            loadAppointments();
+            loadPatients();
+            loadReports();
+            loadMessages();
+            loadRatings();
+            loadProfile();
+            setupNotifications();
+            
+            // Set today's date
+            const today = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const dateEl = document.getElementById('todayDate');
+            if (dateEl) dateEl.textContent = today;
+        }
+
+        // Setup notifications
+        function setupNotifications() {
+            const messages = JSON.parse(localStorage.getItem('hms_messages')) || [];
+            const notifications = JSON.parse(localStorage.getItem('hms_notifications')) || [];
+            
+            // Count unread messages for doctor
+            const unreadCount = messages.filter(msg => 
+                msg.recipientId === currentUser.id && !msg.read
+            ).length;
+            
+            if (unreadCount > 0) {
+                document.getElementById('messageBadge').classList.remove('hidden');
+                document.getElementById('messageBadge').textContent = unreadCount;
+            }
+            
+            // Update notification count
+            if (notifications.length > 0) {
+                document.getElementById('notificationCount').classList.remove('hidden');
+                document.getElementById('notificationCount').textContent = notifications.length;
+            }
+            
+            // Populate notification panel
+            const notificationList = document.getElementById('notificationList');
+            if (notifications.length === 0) {
+                notificationList.innerHTML = '<div class="text-center text-gray-500 py-4">No notifications</div>';
+            } else {
+                notificationList.innerHTML = notifications.map(notif => `
+                    <div class="p-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-800">${notif.title}</span>
+                            <span class="text-xs text-gray-500">${new Date(notif.timestamp).toLocaleDateString()}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-1">${notif.message}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Toggle notifications panel
+        function toggleNotifications() {
+            const panel = document.getElementById('notificationPanel');
+            panel.classList.toggle('hidden');
+        }
+
+        // Clear all notifications
+        function clearAllNotifications() {
+            localStorage.setItem('hms_notifications', JSON.stringify([]));
+            document.getElementById('notificationCount').classList.add('hidden');
+            document.getElementById('notificationList').innerHTML = '<div class="text-center text-gray-500 py-4">No notifications</div>';
+            document.getElementById('notificationPanel').classList.add('hidden');
+        }
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const sidebarTitle = document.getElementById('sidebarTitle');
+            const navTexts = document.querySelectorAll('.nav-text');
+            
+            if (sidebar.classList.contains('sidebar-expanded')) {
+                sidebar.classList.remove('sidebar-expanded');
+                sidebar.classList.add('sidebar-collapsed');
+                mainContent.classList.remove('ml-[260px]');
+                mainContent.classList.add('ml-[80px]');
+                sidebarTitle.classList.add('hidden');
+                navTexts.forEach(text => text.classList.add('hidden'));
+            } else {
+                sidebar.classList.remove('sidebar-collapsed');
+                sidebar.classList.add('sidebar-expanded');
+                mainContent.classList.remove('ml-[80px]');
+                mainContent.classList.add('ml-[260px]');
+                sidebarTitle.classList.remove('hidden');
+                navTexts.forEach(text => text.classList.remove('hidden'));
+            }
+        }
+
+        // Show section
+        function showSection(section) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(section + 'Section').classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('bg-white', 'bg-opacity-20');
+            });
+            document.querySelector(`[data-section="${section}"]`).classList.add('bg-white', 'bg-opacity-20');
+        }
+
+        // Load Dashboard
+        function loadDashboard() {
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            const reports = JSON.parse(localStorage.getItem('hms_reports')) || [];
+            
+            // Filter doctor's appointments
+            const myAppointments = appointments.filter(a => a.doctorId === currentUser.id);
+            const today = new Date().toISOString().split('T')[0];
+            const todayApts = myAppointments.filter(a => a.date === today);
+            
+            // Get unique patients
+            const uniquePatients = new Set(myAppointments.map(a => a.patientId));
+            
+            // Filter doctor's reports
+            const myReports = reports.filter(r => r.doctorId === currentUser.id);
+            
+            document.getElementById('todayAppointments').textContent = todayApts.length;
+            document.getElementById('totalPatients').textContent = uniquePatients.size;
+            document.getElementById('totalReports').textContent = myReports.length;
+            
+            // Update doctor rating
+            const ratings = JSON.parse(localStorage.getItem('hms_ratings')) || [];
+            const doctorRatings = ratings.filter(r => r.doctorId === currentUser.id);
+            const avgRating = doctorRatings.length > 0 ? 
+                (doctorRatings.reduce((sum, r) => sum + r.rating, 0) / doctorRatings.length).toFixed(1) : '5.0';
+            
+            document.getElementById('doctorRating').textContent = avgRating;
+            updateRatingStars('doctorRating', avgRating);
+            
+            // Today's Schedule
+            const scheduleList = document.getElementById('todayScheduleList');
+            if (todayApts.length === 0) {
+                scheduleList.innerHTML = '<div class="text-center text-gray-500 py-8">No appointments scheduled for today</div>';
+            } else {
+                const statusColors = {
+                    scheduled: 'bg-blue-100 text-blue-600',
+                    completed: 'bg-green-100 text-green-600',
+                    cancelled: 'bg-red-100 text-red-600'
+                };
+                
+                scheduleList.innerHTML = todayApts.map(apt => `
+                    <div class="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg hover:shadow-md transition">
+                        <div class="flex items-center space-x-4">
+                            <div class="text-3xl text-blue-500"><i class="fas fa-user-injured"></i></div>
+                            <div>
+                                <div class="font-semibold text-gray-800">${apt.patientName}</div>
+                                <div class="text-sm text-gray-600">${apt.time} • ${apt.reason || 'Consultation'}</div>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${statusColors[apt.status]}">${apt.status}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Load Appointments
+        function loadAppointments() {
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            const myAppointments = appointments.filter(a => a.doctorId === currentUser.id);
+            
+            displayAppointments(myAppointments);
+        }
+
+        function displayAppointments(appointments) {
+            const container = document.getElementById('appointmentsList');
+            
+            if (appointments.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-12">No appointments found</div>';
+                return;
+            }
+            
+            const statusColors = {
+                scheduled: 'bg-blue-100 text-blue-600',
+                completed: 'bg-green-100 text-green-600',
+                cancelled: 'bg-red-100 text-red-600'
+            };
+            
+            container.innerHTML = appointments.map(apt => `
+                <div class="bg-gradient-to-r from-white to-blue-50 rounded-xl p-6 hover:shadow-lg transition">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center space-x-4">
+                            <div class="text-4xl text-blue-500"><i class="fas fa-user-injured"></i></div>
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-800">${apt.patientName}</h4>
+                                <p class="text-sm text-gray-600">${apt.patientPhone || ''}</p>
+                            </div>
+                        </div>
+                        <span class="px-4 py-2 rounded-full text-sm font-semibold ${statusColors[apt.status]}">${apt.status}</span>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <span class="text-gray-600 text-sm">Date:</span>
+                            <p class="font-semibold text-gray-800">${apt.date}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-600 text-sm">Time:</span>
+                            <p class="font-semibold text-gray-800">${apt.time}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-600 text-sm">Reason:</span>
+                            <p class="font-semibold text-gray-800">${apt.reason || 'Consultation'}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3">
+                        ${apt.status === 'scheduled' ? `
+                            <button onclick='completeAppointment("${apt.id}")' class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-sm font-semibold flex items-center">
+                                <i class="fas fa-check mr-1"></i> Mark Complete
+                            </button>
+                            <button onclick='cancelAppointment("${apt.id}")' class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition text-sm font-semibold flex items-center">
+                                <i class="fas fa-times mr-1"></i> Cancel
+                            </button>
+                        ` : ''}
+                        <button onclick='createReportForAppointment("${apt.id}", "${apt.patientId}")' class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm font-semibold flex items-center">
+                            <i class="fas fa-file-medical mr-1"></i> Create Report
+                        </button>
+                        ${apt.status === 'completed' ? `
+                            <button onclick='requestRating("${apt.patientId}", "${apt.id}")' class="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition text-sm font-semibold flex items-center">
+                                <i class="fas fa-star mr-1"></i> Request Rating
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Request rating from patient
+        function requestRating(patientId, appointmentId) {
+            // In a real application, this would send a notification to the patient
+            // For demo purposes, we'll just show a toast
+            showToast('Info', 'Rating request sent to patient', 'info');
+        }
+
+        function filterAppointments() {
+            const statusFilter = document.getElementById('appointmentStatusFilter').value;
+            const dateFilter = document.getElementById('appointmentDateFilter').value;
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            let filtered = appointments.filter(a => a.doctorId === currentUser.id);
+            
+            if (statusFilter) {
+                filtered = filtered.filter(a => a.status === statusFilter);
+            }
+            
+            if (dateFilter) {
+                filtered = filtered.filter(a => a.date === dateFilter);
+            }
+            
+            displayAppointments(filtered);
+        }
+
+        function completeAppointment(aptId) {
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            const index = appointments.findIndex(a => a.id === aptId);
+            if (index !== -1) {
+                appointments[index].status = 'completed';
+                localStorage.setItem('hms_appointments', JSON.stringify(appointments));
+                showToast('Success', 'Appointment marked as completed', 'success');
+                loadAppointments();
+                loadDashboard();
+            }
+        }
+
+        function cancelAppointment(aptId) {
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            const index = appointments.findIndex(a => a.id === aptId);
+            if (index !== -1) {
+                appointments[index].status = 'cancelled';
+                localStorage.setItem('hms_appointments', JSON.stringify(appointments));
+                showToast('Success', 'Appointment cancelled', 'success');
+                loadAppointments();
+                loadDashboard();
+            }
+        }
+
+        // Load Patients
+        function loadPatients() {
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            
+            const myAppointments = appointments.filter(a => a.doctorId === currentUser.id);
+            const patientIds = [...new Set(myAppointments.map(a => a.patientId))];
+            
+            allPatients = users.filter(u => u.role === 'patient' && patientIds.includes(u.id));
+            
+            displayPatients(allPatients);
+        }
+
+        function displayPatients(patients) {
+            const grid = document.getElementById('patientsGrid');
+            
+            if (patients.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center text-gray-500 py-12">No patients found</div>';
+                return;
+            }
+            
+            grid.innerHTML = patients.map(patient => {
+                // Get patient's appointments with this doctor
+                const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+                const patientAppointments = appointments.filter(a => 
+                    a.patientId === patient.id && a.doctorId === currentUser.id
+                );
+                
+                return `
+                    <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="text-4xl text-emerald-500">${patient.avatar || '<i class="fas fa-user-injured"></i>'}</div>
+                            <div>
+                                <h4 class="font-bold text-gray-800">${patient.fullName}</h4>
+                                <p class="text-sm text-gray-600">${patient.age} years, ${patient.gender}</p>
+                            </div>
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Blood Group:</span>
+                                <span class="font-semibold text-red-600">${patient.bloodGroup}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Phone:</span>
+                                <span class="font-semibold text-gray-800">${patient.phone}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Email:</span>
+                                <span class="font-semibold text-gray-800 text-xs">${patient.email}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Appointments:</span>
+                                <span class="font-semibold text-blue-600">${patientAppointments.length}</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t flex space-x-2">
+                            <button onclick='viewPatientHistory("${patient.id}")' class="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm font-semibold flex items-center justify-center">
+                                <i class="fas fa-history mr-1"></i> History
+                            </button>
+                            <button onclick='startConversation("${patient.id}")' class="flex-1 px-4 py-2 bg-cyan-500 text-white rounded-lg hover:bg-cyan-600 transition text-sm font-semibold flex items-center justify-center">
+                                <i class="fas fa-comment mr-1"></i> Message
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterPatients() {
+            const search = document.getElementById('patientSearch').value.toLowerCase();
+            const filtered = allPatients.filter(p => 
+                p.fullName.toLowerCase().includes(search) ||
+                p.email.toLowerCase().includes(search) ||
+                p.phone.includes(search)
+            );
+            displayPatients(filtered);
+        }
+
+        function viewPatientHistory(patientId) {
+            const reports = JSON.parse(localStorage.getItem('hms_reports')) || [];
+            const patientReports = reports.filter(r => r.patientId === patientId && r.doctorId === currentUser.id);
+            
+            if (patientReports.length === 0) {
+                showToast('Info', 'No medical history found for this patient', 'info');
+            } else {
+                showSection('reports');
+                // Could enhance to show only this patient's reports
+            }
+        }
+
+        // Load Reports
+        function loadReports() {
+            const reports = JSON.parse(localStorage.getItem('hms_reports')) || [];
+            const myReports = reports.filter(r => r.doctorId === currentUser.id);
+            const tbody = document.getElementById('reportsTableBody');
+            
+            if (myReports.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No reports created yet</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = myReports.map(report => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-gray-800">${report.patientName}</div>
+                        <div class="text-sm text-gray-500">${report.reportType || 'Consultation Report'}</div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-700">${new Date(report.createdAt).toLocaleDateString()}</td>
+                    <td class="px-6 py-4 text-gray-700">${report.diagnosis.substring(0, 50)}...</td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button onclick='viewReport("${report.id}")' class="px-3 py-1 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm flex items-center">
+                                <i class="fas fa-eye mr-1"></i> View
+                            </button>
+                            <button onclick='editReport("${report.id}")' class="px-3 py-1 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition text-sm flex items-center">
+                                <i class="fas fa-edit mr-1"></i> Edit
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load Messages
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('hms_messages')) || [];
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            
+            // Group messages by conversation (doctor-patient pairs)
+            const conversations = {};
+            messages.forEach(msg => {
+                if (msg.senderId === currentUser.id || msg.recipientId === currentUser.id) {
+                    const otherId = msg.senderId === currentUser.id ? msg.recipientId : msg.senderId;
+                    const key = [currentUser.id, otherId].sort().join('_');
+                    if (!conversations[key]) {
+                        conversations[key] = {
+                            participants: [currentUser.id, otherId],
+                            messages: [],
+                            lastMessage: msg.timestamp,
+                            unread: msg.recipientId === currentUser.id && !msg.read
+                        };
+                    }
+                    conversations[key].messages.push(msg);
+                    // Update last message timestamp if this message is newer
+                    if (new Date(msg.timestamp) > new Date(conversations[key].lastMessage)) {
+                        conversations[key].lastMessage = msg.timestamp;
+                    }
+                    // Update unread status
+                    if (msg.recipientId === currentUser.id && !msg.read) {
+                        conversations[key].unread = true;
+                    }
+                }
+            });
+            
+            // Sort conversations by last message timestamp
+            const sortedConversations = Object.values(conversations).sort((a, b) => 
+                new Date(b.lastMessage) - new Date(a.lastMessage)
+            );
+            
+            const conversationsList = document.getElementById('conversationsList');
+            
+            if (sortedConversations.length === 0) {
+                conversationsList.innerHTML = '<div class="text-center text-gray-500 py-4">No conversations</div>';
+                return;
+            }
+            
+            conversationsList.innerHTML = sortedConversations.map(conv => {
+                // Get participant name (the one that's not the current user)
+                const otherId = conv.participants.find(id => id !== currentUser.id);
+                const user = users.find(u => u.id === otherId);
+                const participantName = user ? user.fullName : 'Unknown User';
+                
+                // Get last message preview
+                const lastMessage = conv.messages[conv.messages.length - 1];
+                const preview = lastMessage.content.length > 50 ? 
+                    lastMessage.content.substring(0, 50) + '...' : lastMessage.content;
+                
+                return `
+                    <div class="p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer ${conv.unread ? 'bg-blue-50 border-blue-200' : ''}" onclick="openConversation(['${conv.participants[0]}', '${conv.participants[1]}'])">
+                        <div class="font-semibold text-gray-800 flex justify-between items-center">
+                            <span>${participantName}</span>
+                            ${conv.unread ? '<span class="w-2 h-2 bg-blue-500 rounded-full"></span>' : ''}
+                        </div>
+                        <div class="text-sm text-gray-600 truncate">${preview}</div>
+                        <div class="text-xs text-gray-500 mt-1">${new Date(lastMessage.timestamp).toLocaleDateString()}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Start conversation with patient
+        function startConversation(patientId) {
+            showSection('messages');
+            openConversation([currentUser.id, patientId]);
+        }
+
+        // Open conversation
+        function openConversation(participants) {
+            currentConversation = participants;
+            const messages = JSON.parse(localStorage.getItem('hms_messages')) || [];
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            
+            // Filter messages for this conversation
+            const conversationMessages = messages.filter(msg => 
+                participants.includes(msg.senderId) && participants.includes(msg.recipientId)
+            ).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            // Mark messages as read
+            conversationMessages.forEach(msg => {
+                if (msg.recipientId === currentUser.id && !msg.read) {
+                    msg.read = true;
+                }
+            });
+            localStorage.setItem('hms_messages', JSON.stringify(messages));
+            
+            // Update unread count
+            setupNotifications();
+            
+            // Get participant name (the one that's not the current user)
+            const otherId = participants.find(id => id !== currentUser.id);
+            const user = users.find(u => u.id === otherId);
+            const participantName = user ? user.fullName : 'Unknown User';
+            
+            // Update UI
+            document.getElementById('conversationTitle').textContent = participantName;
+            document.getElementById('selectedConversation').classList.remove('hidden');
+            document.getElementById('noConversationSelected').classList.add('hidden');
+            
+            // Display messages
+            const messageThread = document.getElementById('messageThread');
+            messageThread.innerHTML = conversationMessages.map(msg => {
+                const sender = users.find(u => u.id === msg.senderId);
+                const isDoctor = msg.senderId === currentUser.id;
+                
+                return `
+                    <div class="flex ${isDoctor ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${isDoctor ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800'}">
+                            <div class="text-sm font-semibold">${isDoctor ? 'You' : (sender ? sender.fullName : 'Unknown')}</div>
+                            <div class="mt-1">${msg.content}</div>
+                            <div class="text-xs mt-1 ${isDoctor ? 'text-blue-100' : 'text-gray-500'}">${new Date(msg.timestamp).toLocaleString()}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Scroll to bottom
+            messageThread.scrollTop = messageThread.scrollHeight;
+            
+            // Reload conversations list to update unread status
+            loadMessages();
+        }
+
+        // Close conversation
+        function closeConversation() {
+            document.getElementById('selectedConversation').classList.add('hidden');
+            document.getElementById('noConversationSelected').classList.remove('hidden');
+            currentConversation = null;
+        }
+
+        // Send message
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const content = messageInput.value.trim();
+            
+            if (!content || !currentConversation) return;
+            
+            const messages = JSON.parse(localStorage.getItem('hms_messages')) || [];
+            const newMessage = {
+                id: 'msg_' + Date.now(),
+                senderId: currentUser.id,
+                recipientId: currentConversation.find(id => id !== currentUser.id),
+                content: content,
+                timestamp: new Date().toISOString(),
+                read: false
+            };
+            
+            messages.push(newMessage);
+            localStorage.setItem('hms_messages', JSON.stringify(messages));
+            
+            // Clear input
+            messageInput.value = '';
+            
+            // Reload conversation
+            openConversation(currentConversation);
+            
+            // Show notification to recipient (in a real app, this would be a push notification)
+            showToast('Success', 'Message sent', 'success');
+        }
+
+        // Load Ratings
+        function loadRatings() {
+            const ratings = JSON.parse(localStorage.getItem('hms_ratings')) || [];
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            
+            const doctorRatings = ratings.filter(r => r.doctorId === currentUser.id);
+            
+            // Calculate average rating
+            const avgRating = doctorRatings.length > 0 ? 
+                (doctorRatings.reduce((sum, r) => sum + r.rating, 0) / doctorRatings.length).toFixed(1) : '0.0';
+            
+            // Count 5-star ratings
+            const fiveStarCount = doctorRatings.filter(r => r.rating === 5).length;
+            
+            // Update summary
+            document.getElementById('averageRating').textContent = avgRating;
+            document.getElementById('totalRatings').textContent = doctorRatings.length;
+            document.getElementById('fiveStarRatings').textContent = fiveStarCount;
+            
+            // Update average rating stars
+            updateRatingStars('averageRatingStars', avgRating);
+            
+            // Create rating distribution
+            const distribution = {5: 0, 4: 0, 3: 0, 2: 0, 1: 0};
+            doctorRatings.forEach(r => {
+                distribution[r.rating]++;
+            });
+            
+            const distributionContainer = document.getElementById('ratingDistribution');
+            distributionContainer.innerHTML = Object.entries(distribution).reverse().map(([stars, count]) => {
+                const percentage = doctorRatings.length > 0 ? (count / doctorRatings.length) * 100 : 0;
+                return `
+                    <div class="flex items-center">
+                        <span class="w-16 text-sm text-gray-600">${stars} star</span>
+                        <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-500" style="width: ${percentage}%"></div>
+                        </div>
+                        <span class="w-16 text-sm text-gray-600 text-right">${count}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            // Display patient reviews
+            const reviewsContainer = document.getElementById('patientReviews');
+            
+            if (doctorRatings.length === 0) {
+                reviewsContainer.innerHTML = '<div class="text-center text-gray-500 py-8">No reviews yet</div>';
+            } else {
+                reviewsContainer.innerHTML = doctorRatings.map(rating => {
+                    const patient = users.find(u => u.id === rating.patientId);
+                    const patientName = patient ? patient.fullName : 'Anonymous';
+                    
+                    return `
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">${patientName}</h4>
+                                    <div class="rating-stars mt-1">
+                                        ${Array.from({length: 5}, (_, i) => `
+                                            <span class="star ${i < rating.rating ? 'active' : ''}"><i class="fas fa-star"></i></span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <span class="text-sm text-gray-500">${new Date(rating.timestamp).toLocaleDateString()}</span>
+                            </div>
+                            <p class="text-gray-700">${rating.comment || 'No comment provided'}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Report Modal Functions
+        function openAddReportModal() {
+            document.getElementById('reportModalTitle').textContent = 'Create Medical Report';
+            document.getElementById('reportForm').reset();
+            document.getElementById('reportId').value = '';
+            document.getElementById('patientInfo').classList.add('hidden');
+            
+            // Populate patient dropdown
+            const select = document.getElementById('reportPatientId');
+            select.innerHTML = '<option value="">Choose a patient...</option>' + 
+                allPatients.map(p => `<option value="${p.id}">${p.fullName} (${p.age}, ${p.gender})</option>`).join('');
+            
+            document.getElementById('reportModal').classList.remove('hidden');
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.add('hidden');
+        }
+
+        function createReportForAppointment(aptId, patientId) {
+            openAddReportModal();
+            document.getElementById('reportAppointmentId').value = aptId;
+            document.getElementById('reportPatientId').value = patientId;
+            loadPatientInfo();
+        }
+
+        function loadPatientInfo() {
+            const patientId = document.getElementById('reportPatientId').value;
+            if (!patientId) {
+                document.getElementById('patientInfo').classList.add('hidden');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const patient = users.find(u => u.id === patientId);
+            
+            if (patient) {
+                document.getElementById('patInfoAge').textContent = patient.age;
+                document.getElementById('patInfoGender').textContent = patient.gender;
+                document.getElementById('patInfoBlood').textContent = patient.bloodGroup;
+                document.getElementById('patientInfo').classList.remove('hidden');
+            }
+        }
+
+        function saveReportForm(e) {
+            e.preventDefault();
+            
+            const reports = JSON.parse(localStorage.getItem('hms_reports')) || [];
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const patientId = document.getElementById('reportPatientId').value;
+            const patient = users.find(u => u.id === patientId);
+            
+            const reportId = document.getElementById('reportId').value;
+            
+            const reportData = {
+                patientId: patientId,
+                patientName: patient.fullName,
+                doctorId: currentUser.id,
+                doctorName: currentUser.fullName,
+                appointmentId: document.getElementById('reportAppointmentId').value || '',
+                reportType: document.getElementById('reportType').value,
+                vitalSigns: {
+                    bloodPressure: document.getElementById('vitalBP').value || 'N/A',
+                    heartRate: document.getElementById('vitalHR').value || 'N/A',
+                    temperature: document.getElementById('vitalTemp').value || 'N/A',
+                    weight: document.getElementById('vitalWeight').value || 'N/A'
+                },
+                diagnosis: document.getElementById('reportDiagnosis').value,
+                prescription: document.getElementById('reportPrescription').value,
+                labTests: document.getElementById('reportLabTests').value,
+                notes: document.getElementById('reportNotes').value,
+                followUpDate: document.getElementById('reportFollowUp').value || null,
+                updatedAt: new Date().toISOString()
+            };
+            
+            if (reportId) {
+                // Edit existing report
+                const index = reports.findIndex(r => r.id === reportId);
+                if (index !== -1) {
+                    reports[index] = { ...reports[index], ...reportData };
+                    showToast('Success', 'Report updated successfully', 'success');
+                }
+            } else {
+                // Create new report
+                const newReport = {
+                    id: 'rep_' + Date.now(),
+                    ...reportData,
+                    createdAt: new Date().toISOString()
+                };
+                reports.push(newReport);
+                showToast('Success', 'Report created successfully', 'success');
+            }
+            
+            localStorage.setItem('hms_reports', JSON.stringify(reports));
+            closeReportModal();
+            loadReports();
+            loadDashboard();
+        }
+
+        function editReport(reportId) {
+            const reports = JSON.parse(localStorage.getItem('hms_reports')) || [];
+            const report = reports.find(r => r.id === reportId);
+            
+            if (report) {
+                document.getElementById('reportModalTitle').textContent = 'Edit Medical Report';
+                document.getElementById('reportId').value = report.id;
+                document.getElementById('reportPatientId').value = report.patientId;
+                document.getElementById('reportAppointmentId').value = report.appointmentId || '';
+                document.getElementById('reportType').value = report.reportType || '';
+                document.getElementById('vitalBP').value = report.vitalSigns?.bloodPressure || '';
+                document.getElementById('vitalHR').value = report.vitalSigns?.heartRate || '';
+                document.getElementById('vitalTemp').value = report.vitalSigns?.temperature || '';
+                document.getElementById('vitalWeight').value = report.vitalSigns?.weight || '';
+                document.getElementById('reportDiagnosis').value = report.diagnosis;
+                document.getElementById('reportPrescription').value = report.prescription || '';
+                document.getElementById('reportLabTests').value = report.labTests || '';
+                document.getElementById('reportNotes').value = report.notes || '';
+                document.getElementById('reportFollowUp').value = report.followUpDate || '';
+                
+                loadPatientInfo();
+                document.getElementById('reportModal').classList.remove('hidden');
+            }
+        }
+
+        function viewReport(reportId) {
+            const reports = JSON.parse(localStorage.getItem('hms_reports')) || [];
+            const report = reports.find(r => r.id === reportId);
+            
+            if (report) {
+                const content = document.getElementById('viewReportContent');
+                content.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="grid md:grid-cols-2 gap-6 pb-6 border-b">
+                            <div>
+                                <h4 class="text-sm text-gray-600 mb-1">Patient Name</h4>
+                                <p class="text-lg font-semibold text-gray-800">${report.patientName}</p>
+                            </div>
+                            <div>
+                                <h4 class="text-sm text-gray-600 mb-1">Report Type</h4>
+                                <p class="text-lg font-semibold text-gray-800">${report.reportType || 'Consultation Report'}</p>
+                            </div>
+                            <div>
+                                <h4 class="text-sm text-gray-600 mb-1">Date Created</h4>
+                                <p class="text-lg font-semibold text-gray-800">${new Date(report.createdAt).toLocaleDateString()}</p>
+                            </div>
+                            <div>
+                                <h4 class="text-sm text-gray-600 mb-1">Doctor</h4>
+                                <p class="text-lg font-semibold text-gray-800">${report.doctorName}</p>
+                            </div>
+                        </div>
+                        
+                        ${report.vitalSigns ? `
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-3">Vital Signs</h4>
+                            <div class="grid md:grid-cols-4 gap-4">
+                                <div class="bg-blue-50 p-4 rounded-lg">
+                                    <p class="text-sm text-gray-600">Blood Pressure</p>
+                                    <p class="text-lg font-semibold text-blue-600">${report.vitalSigns.bloodPressure}</p>
+                                </div>
+                                <div class="bg-red-50 p-4 rounded-lg">
+                                    <p class="text-sm text-gray-600">Heart Rate</p>
+                                    <p class="text-lg font-semibold text-red-600">${report.vitalSigns.heartRate}</p>
+                                </div>
+                                <div class="bg-orange-50 p-4 rounded-lg">
+                                    <p class="text-sm text-gray-600">Temperature</p>
+                                    <p class="text-lg font-semibold text-orange-600">${report.vitalSigns.temperature}</p>
+                                </div>
+                                <div class="bg-green-50 p-4 rounded-lg">
+                                    <p class="text-sm text-gray-600">Weight</p>
+                                    <p class="text-lg font-semibold text-green-600">${report.vitalSigns.weight}</p>
+                                </div>
+                            </div>
+                        </div>
+                        ` : ''}
+                        
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-2">Diagnosis</h4>
+                            <p class="text-gray-700 bg-gray-50 p-4 rounded-lg">${report.diagnosis}</p>
+                        </div>
+                        
+                        ${report.prescription ? `
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-2">Prescription</h4>
+                            <p class="text-gray-700 bg-green-50 p-4 rounded-lg whitespace-pre-line">${report.prescription}</p>
+                        </div>
+                        ` : ''}
+                        
+                        ${report.labTests ? `
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-2">Lab Tests Recommended</h4>
+                            <p class="text-gray-700 bg-blue-50 p-4 rounded-lg">${report.labTests}</p>
+                        </div>
+                        ` : ''}
+                        
+                        ${report.notes ? `
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-2">Additional Notes</h4>
+                            <p class="text-gray-700 bg-gray-50 p-4 rounded-lg whitespace-pre-line">${report.notes}</p>
+                        </div>
+                        ` : ''}
+                        
+                        ${report.followUpDate ? `
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-2">Follow-up Date</h4>
+                            <p class="text-gray-700 bg-amber-50 p-4 rounded-lg">${new Date(report.followUpDate).toLocaleDateString()}</p>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+                document.getElementById('viewReportModal').classList.remove('hidden');
+            }
+        }
+
+        function closeViewReportModal() {
+            document.getElementById('viewReportModal').classList.add('hidden');
+        }
+
+        // Load Profile
+        function loadProfile() {
+            document.getElementById('profileName').textContent = currentUser.fullName;
+            document.getElementById('profileSpec').textContent = currentUser.specialization;
+            
+            // Update profile rating
+            const ratings = JSON.parse(localStorage.getItem('hms_ratings')) || [];
+            const doctorRatings = ratings.filter(r => r.doctorId === currentUser.id);
+            const avgRating = doctorRatings.length > 0 ? 
+                (doctorRatings.reduce((sum, r) => sum + r.rating, 0) / doctorRatings.length).toFixed(1) : '5.0';
+            
+            document.getElementById('profileRating').textContent = avgRating;
+            updateRatingStars('profileRating', avgRating);
+            
+            document.getElementById('profileFullName').value = currentUser.fullName;
+            document.getElementById('profileEmail').value = currentUser.email;
+            document.getElementById('profilePhone').value = currentUser.phone;
+            document.getElementById('profileSpecialization').value = currentUser.specialization;
+            document.getElementById('profileExperience').value = currentUser.experience;
+            document.getElementById('profileQualification').value = currentUser.qualification || '';
+            document.getElementById('profileFee').value = currentUser.consultationFee || '100';
+            document.getElementById('profileBio').value = currentUser.bio || '';
+        }
+
+        function updateProfile(e) {
+            e.preventDefault();
+            
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const index = users.findIndex(u => u.id === currentUser.id);
+            
+            if (index !== -1) {
+                users[index].fullName = document.getElementById('profileFullName').value;
+                users[index].email = document.getElementById('profileEmail').value;
+                users[index].phone = document.getElementById('profilePhone').value;
+                users[index].specialization = document.getElementById('profileSpecialization').value;
+                users[index].experience = document.getElementById('profileExperience').value;
+                users[index].qualification = document.getElementById('profileQualification').value;
+                users[index].consultationFee = document.getElementById('profileFee').value;
+                users[index].bio = document.getElementById('profileBio').value;
+                
+                const newPassword = document.getElementById('profilePassword').value;
+                if (newPassword) {
+                    users[index].password = newPassword;
+                }
+                
+                localStorage.setItem('hms_users', JSON.stringify(users));
+                
+                // Update current user
+                const updatedUser = JSON.parse(localStorage.getItem('hms_currentUser'));
+                updatedUser.fullName = users[index].fullName;
+                updatedUser.email = users[index].email;
+                localStorage.setItem('hms_currentUser', JSON.stringify(updatedUser));
+                
+                showToast('Success', 'Profile updated successfully', 'success');
+                checkAuth();
+                loadProfile();
+            }
+        }
+
+        // Logout
+        function handleLogout() {
+            localStorage.removeItem('hms_currentUser');
+            window.location.href = 'index.html';
+        }
+
+        // Toast notification
+        function showToast(title, message, type) {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            toastIcon.textContent = icons[type] || icons.info;
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            init();
+        });
+    </script>
+</body>
+</html>

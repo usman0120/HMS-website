@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - MediCare Plus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .animate-fadeIn { animation: fadeIn 0.6s ease-out; }
+        .animate-slideIn { animation: slideIn 0.3s ease-out; }
+        .sidebar-collapsed { width: 80px; }
+        .sidebar-expanded { width: 260px; }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .notification-dot {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 12px;
+            height: 12px;
+            background-color: #ef4444;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
+    
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-full bg-gradient-to-br from-indigo-600 to-purple-600 text-white sidebar-expanded transition-all duration-300 z-40">
+        <div class="p-6 border-b border-indigo-500">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-white bg-opacity-20 rounded-lg flex items-center justify-center font-bold text-xl">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <span id="sidebarTitle" class="text-xl font-bold">Admin Panel</span>
+                </div>
+                <button onclick="toggleSidebar()" class="hover:bg-white hover:bg-opacity-10 p-2 rounded-lg transition">
+                    <span id="toggleIcon">☰</span>
+                </button>
+            </div>
+        </div>
+        
+        <nav class="p-4 space-y-2">
+            <a href="#" onclick="showSection('dashboard')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="dashboard">
+                <span class="text-xl"><i class="fas fa-chart-bar"></i></span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="#" onclick="showSection('doctors')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="doctors">
+                <span class="text-xl"><i class="fas fa-user-md"></i></span>
+                <span class="nav-text">Doctors</span>
+            </a>
+            <a href="#" onclick="showSection('patients')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="patients">
+                <span class="text-xl"><i class="fas fa-user-injured"></i></span>
+                <span class="nav-text">Patients</span>
+            </a>
+            <a href="#" onclick="showSection('appointments')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="appointments">
+                <span class="text-xl"><i class="fas fa-calendar-alt"></i></span>
+                <span class="nav-text">Appointments</span>
+            </a>
+            <a href="#" onclick="showSection('billing')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="billing">
+                <span class="text-xl"><i class="fas fa-money-bill-wave"></i></span>
+                <span class="nav-text">Billing</span>
+            </a>
+            <a href="#" onclick="showSection('reports')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition" data-section="reports">
+                <span class="text-xl"><i class="fas fa-chart-line"></i></span>
+                <span class="nav-text">Reports</span>
+            </a>
+            <a href="#" onclick="showSection('messages')" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition relative" data-section="messages">
+                <span class="text-xl"><i class="fas fa-comments"></i></span>
+                <span class="nav-text">Messages</span>
+                <span id="messageBadge" class="hidden absolute right-4 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div id="mainContent" class="ml-[260px] transition-all duration-300">
+        
+        <!-- Top Navbar -->
+        <nav class="bg-white shadow-md sticky top-0 z-30">
+            <div class="px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Admin Dashboard</h1>
+                        <p class="text-sm text-gray-600">Manage your hospital system</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <button onclick="toggleNotifications()" class="relative p-2 hover:bg-gray-100 rounded-lg transition">
+                                <span class="text-2xl text-gray-600"><i class="fas fa-bell"></i></span>
+                                <span id="notificationCount" class="absolute top-0 right-0 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center hidden">0</span>
+                            </button>
+                            <div id="notificationPanel" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl z-40 border border-gray-200">
+                                <div class="p-4 border-b border-gray-200">
+                                    <h3 class="font-semibold text-gray-800">Notifications</h3>
+                                </div>
+                                <div id="notificationList" class="max-h-80 overflow-y-auto p-2">
+                                    <!-- Notifications will be populated here -->
+                                </div>
+                                <div class="p-2 border-t border-gray-200 text-center">
+                                    <button onclick="clearAllNotifications()" class="text-sm text-blue-600 hover:underline">Clear All</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="text-right">
+                                <div class="font-semibold text-gray-800" id="adminName">Administrator</div>
+                                <div class="text-sm text-gray-500">Admin</div>
+                            </div>
+                            <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-full flex items-center justify-center text-white text-xl">
+                                <i class="fas fa-user-cog"></i>
+                            </div>
+                        </div>
+                        <button onclick="handleLogout()" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition font-semibold">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Section -->
+        <section id="dashboardSection" class="p-6">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1 animate-fadeIn">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-3xl text-blue-500"><i class="fas fa-user-md"></i></div>
+                        <div class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-sm font-semibold">Active</div>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2" id="totalDoctors">0</div>
+                    <div class="text-gray-600">Total Doctors</div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1 animate-fadeIn" style="animation-delay: 0.1s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-3xl text-emerald-500"><i class="fas fa-user-injured"></i></div>
+                        <div class="px-3 py-1 bg-emerald-100 text-emerald-600 rounded-full text-sm font-semibold">Registered</div>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2" id="totalPatients">0</div>
+                    <div class="text-gray-600">Total Patients</div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1 animate-fadeIn" style="animation-delay: 0.2s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-3xl text-amber-500"><i class="fas fa-calendar-check"></i></div>
+                        <div class="px-3 py-1 bg-amber-100 text-amber-600 rounded-full text-sm font-semibold">Today</div>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2" id="todayAppointments">0</div>
+                    <div class="text-gray-600">Today's Appointments</div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition transform hover:-translate-y-1 animate-fadeIn" style="animation-delay: 0.3s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-3xl text-purple-500"><i class="fas fa-money-bill-wave"></i></div>
+                        <div class="px-3 py-1 bg-purple-100 text-purple-600 rounded-full text-sm font-semibold">Revenue</div>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800 mb-2" id="totalRevenue">$0</div>
+                    <div class="text-gray-600">Monthly Revenue</div>
+                </div>
+            </div>
+
+            <!-- Charts and Recent Activity -->
+            <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                <!-- Revenue Chart -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Revenue Overview</h3>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- System Alerts -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">System Alerts</h3>
+                    <div id="systemAlerts" class="space-y-3">
+                        <!-- Alerts will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Quick Actions -->
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Recent Appointments -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Recent Appointments</h3>
+                    <div id="recentAppointmentsList" class="space-y-3">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <button onclick="showSection('doctors'); openAddDoctorModal()" class="w-full px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:shadow-lg transition text-left flex items-center space-x-3">
+                            <span class="text-2xl"><i class="fas fa-plus"></i></span>
+                            <span class="font-semibold">Add New Doctor</span>
+                        </button>
+                        <button onclick="showSection('patients'); openAddPatientModal()" class="w-full px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg hover:shadow-lg transition text-left flex items-center space-x-3">
+                            <span class="text-2xl"><i class="fas fa-plus"></i></span>
+                            <span class="font-semibold">Add New Patient</span>
+                        </button>
+                        <button onclick="showSection('billing')" class="w-full px-4 py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-lg hover:shadow-lg transition text-left flex items-center space-x-3">
+                            <span class="text-2xl"><i class="fas fa-file-invoice-dollar"></i></span>
+                            <span class="font-semibold">View Billing</span>
+                        </button>
+                        <button onclick="showSection('reports')" class="w-full px-4 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg hover:shadow-lg transition text-left flex items-center space-x-3">
+                            <span class="text-2xl"><i class="fas fa-chart-pie"></i></span>
+                            <span class="font-semibold">Generate Reports</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Doctors Section -->
+        <section id="doctorsSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Doctors Management</h2>
+                        <p class="text-gray-600">Manage all registered doctors</p>
+                    </div>
+                    <button onclick="openAddDoctorModal()" class="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:shadow-lg transition font-semibold flex items-center space-x-2">
+                        <span><i class="fas fa-plus"></i></span>
+                        <span>Add New Doctor</span>
+                    </button>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <input type="text" id="doctorSearch" onkeyup="filterDoctors()" placeholder="Search doctors..." class="flex-1 min-w-[200px] px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <select id="doctorSpecFilter" onchange="filterDoctors()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">All Specializations</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Neurology">Neurology</option>
+                        <option value="Orthopedics">Orthopedics</option>
+                        <option value="Pediatrics">Pediatrics</option>
+                        <option value="Dermatology">Dermatology</option>
+                        <option value="General Medicine">General Medicine</option>
+                    </select>
+                    <select id="doctorStatusFilter" onchange="filterDoctors()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <!-- Doctors Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Specialization</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Experience</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doctorsTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Patients Section -->
+        <section id="patientsSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Patients Management</h2>
+                        <p class="text-gray-600">Manage all registered patients</p>
+                    </div>
+                    <button onclick="openAddPatientModal()" class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg hover:shadow-lg transition font-semibold flex items-center space-x-2">
+                        <span><i class="fas fa-plus"></i></span>
+                        <span>Add New Patient</span>
+                    </button>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <input type="text" id="patientSearch" onkeyup="filterPatients()" placeholder="Search patients..." class="flex-1 min-w-[200px] px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <select id="patientBloodFilter" onchange="filterPatients()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="">All Blood Groups</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                    <select id="patientStatusFilter" onchange="filterPatients()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <!-- Patients Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age/Gender</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Blood Group</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientsTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Appointments Section -->
+        <section id="appointmentsSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Appointments Management</h2>
+                        <p class="text-gray-600">View and manage all appointments</p>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button onclick="exportAppointments()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-semibold flex items-center space-x-2">
+                            <span><i class="fas fa-file-export"></i></span>
+                            <span>Export</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter -->
+                <div class="flex flex-wrap gap-4 mb-6">
+                    <select id="appointmentStatusFilter" onchange="filterAppointments()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="">All Status</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <input type="date" id="appointmentDateFilter" onchange="filterAppointments()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <select id="appointmentDoctorFilter" onchange="filterAppointments()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="">All Doctors</option>
+                    </select>
+                </div>
+
+                <!-- Appointments Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Billing Section -->
+        <section id="billingSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Billing & Invoicing</h2>
+                        <p class="text-gray-600">Manage patient billing and revenue cycle</p>
+                    </div>
+                    <button onclick="generateInvoice()" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:shadow-lg transition font-semibold flex items-center space-x-2">
+                        <span><i class="fas fa-file-invoice"></i></span>
+                        <span>Generate Invoice</span>
+                    </button>
+                </div>
+
+                <!-- Billing Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <div class="text-blue-600 text-sm font-semibold">Total Revenue</div>
+                        <div class="text-2xl font-bold text-gray-800" id="billingTotalRevenue">$0</div>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <div class="text-green-600 text-sm font-semibold">Paid Invoices</div>
+                        <div class="text-2xl font-bold text-gray-800" id="billingPaid">$0</div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-lg">
+                        <div class="text-amber-600 text-sm font-semibold">Pending Payments</div>
+                        <div class="text-2xl font-bold text-gray-800" id="billingPending">$0</div>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-lg">
+                        <div class="text-red-600 text-sm font-semibold">Overdue</div>
+                        <div class="text-2xl font-bold text-gray-800" id="billingOverdue">$0</div>
+                    </div>
+                </div>
+
+                <!-- Billing Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Invoice #</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billingTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reportsSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">System Reports & Analytics</h2>
+                        <p class="text-gray-600">Overview of system performance</p>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button onclick="generateReport('financial')" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition font-semibold flex items-center space-x-2">
+                            <span><i class="fas fa-file-invoice-dollar"></i></span>
+                            <span>Financial Report</span>
+                        </button>
+                        <button onclick="generateReport('appointments')" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-semibold flex items-center space-x-2">
+                            <span><i class="fas fa-calendar-check"></i></span>
+                            <span>Appointments Report</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="border border-gray-200 rounded-xl p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Appointments by Status</h3>
+                        <div id="appointmentStats" class="space-y-3">
+                            <!-- Will be populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="border border-gray-200 rounded-xl p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Doctors by Specialization</h3>
+                        <div id="doctorStats" class="space-y-3">
+                            <!-- Will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient History -->
+                <div class="border border-gray-200 rounded-xl p-6 mb-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Patient Medical History</h3>
+                    <div class="flex space-x-4 mb-4">
+                        <select id="patientHistoryFilter" onchange="loadPatientHistory()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select Patient</option>
+                        </select>
+                    </div>
+                    <div id="patientHistoryContent">
+                        <!-- Patient history will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Messages Section -->
+        <section id="messagesSection" class="hidden p-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Secure Messaging</h2>
+                        <p class="text-gray-600">Monitor doctor-patient communications</p>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Conversations List -->
+                    <div class="md:col-span-1 border border-gray-200 rounded-xl p-4">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Conversations</h3>
+                        <div id="conversationsList" class="space-y-2 max-h-96 overflow-y-auto">
+                            <!-- Conversations will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Message Thread -->
+                    <div class="md:col-span-2 border border-gray-200 rounded-xl p-4">
+                        <div id="selectedConversation" class="hidden">
+                            <div class="flex justify-between items-center mb-4 pb-2 border-b">
+                                <h3 id="conversationTitle" class="text-lg font-bold text-gray-800"></h3>
+                                <button onclick="closeConversation()" class="text-gray-500 hover:text-gray-700">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div id="messageThread" class="space-y-4 mb-4 max-h-96 overflow-y-auto p-2">
+                                <!-- Messages will be populated here -->
+                            </div>
+                        </div>
+                        <div id="noConversationSelected" class="text-center py-12 text-gray-500">
+                            <i class="fas fa-comments text-4xl mb-4"></i>
+                            <p>Select a conversation to view messages</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Add/Edit Doctor Modal -->
+    <div id="doctorModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-8 my-8 animate-fadeIn">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800" id="doctorModalTitle">Add New Doctor</h2>
+                <button onclick="closeDoctorModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            <form onsubmit="saveDoctorForm(event)" id="doctorForm">
+                <input type="hidden" id="doctorId">
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Full Name *</label>
+                        <input type="text" id="doctorName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Username *</label>
+                        <input type="text" id="doctorUsername" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Email *</label>
+                        <input type="email" id="doctorEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Phone *</label>
+                        <input type="tel" id="doctorPhone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Specialization *</label>
+                        <select id="doctorSpecialization" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select...</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="Dermatology">Dermatology</option>
+                            <option value="General Medicine">General Medicine</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Experience *</label>
+                        <input type="text" id="doctorExperience" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., 10 years">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Fee ($) *</label>
+                        <input type="number" id="doctorFee" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="100">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Qualification *</label>
+                    <input type="text" id="doctorQualification" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="MD, MBBS">
+                </div>
+                <div class="mb-4" id="doctorPasswordField">
+                    <label class="block text-gray-700 font-semibold mb-2">Password *</label>
+                    <input type="password" id="doctorPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Leave empty to keep current">
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" onclick="closeDoctorModal()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold">Cancel</button>
+                    <button type="submit" class="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:shadow-lg transition font-semibold">Save Doctor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Patient Modal -->
+    <div id="patientModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-8 my-8 animate-fadeIn">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800" id="patientModalTitle">Add New Patient</h2>
+                <button onclick="closePatientModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            <form onsubmit="savePatientForm(event)" id="patientForm">
+                <input type="hidden" id="patientId">
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Full Name *</label>
+                        <input type="text" id="patientName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Username *</label>
+                        <input type="text" id="patientUsername" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Email *</label>
+                        <input type="email" id="patientEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Phone *</label>
+                        <input type="tel" id="patientPhone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Age *</label>
+                        <input type="number" id="patientAge" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Gender *</label>
+                        <select id="patientGender" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="">Select...</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Blood Group *</label>
+                        <select id="patientBloodGroup" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="">Select...</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Address</label>
+                    <input type="text" id="patientAddress" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Insurance Information</label>
+                    <input type="text" id="patientInsurance" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Insurance provider and ID">
+                </div>
+                <div class="mb-4" id="patientPasswordField">
+                    <label class="block text-gray-700 font-semibold mb-2">Password *</label>
+                    <input type="password" id="patientPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Leave empty to keep current">
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" onclick="closePatientModal()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold">Cancel</button>
+                    <button type="submit" class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg hover:shadow-lg transition font-semibold">Save Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 animate-fadeIn">
+            <div class="text-center">
+                <div class="text-6xl mb-4 text-amber-500"><i class="fas fa-exclamation-triangle"></i></div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Confirm Delete</h3>
+                <p class="text-gray-600 mb-6">Are you sure you want to delete this record? This action cannot be undone.</p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="closeDeleteModal()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold">Cancel</button>
+                    <button onclick="confirmDelete()" class="px-6 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition font-semibold">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 right-4 z-50 animate-slideIn">
+        <div class="bg-white rounded-lg shadow-2xl p-4 flex items-center space-x-3 min-w-[300px]">
+            <div id="toastIcon" class="text-2xl"></div>
+            <div>
+                <div id="toastTitle" class="font-semibold text-gray-800"></div>
+                <div id="toastMessage" class="text-sm text-gray-600"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let deleteTarget = null;
+        let revenueChart = null;
+
+        // Check authentication
+        function checkAuth() {
+            const user = JSON.parse(localStorage.getItem('hms_currentUser'));
+            if (!user || user.role !== 'admin') {
+                window.location.href = 'index.html';
+                return;
+            }
+            currentUser = user;
+            document.getElementById('adminName').textContent = user.fullName;
+        }
+
+        // Initialize
+        function init() {
+            checkAuth();
+            loadDashboard();
+            loadDoctors();
+            loadPatients();
+            loadAppointments();
+            loadBilling();
+            loadReports();
+            loadMessages();
+            setupNotifications();
+            
+            // Initialize charts
+            setTimeout(initCharts, 500);
+        }
+
+        // Initialize charts
+        function initCharts() {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            if (ctx) {
+                // Sample data - in a real app, this would come from your data
+                const revenueData = {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Monthly Revenue',
+                        data: [12000, 19000, 15000, 22000, 18000, 25000, 30000, 28000, 32000, 35000, 38000, 40000],
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                };
+
+                revenueChart = new Chart(ctx, {
+                    type: 'line',
+                    data: revenueData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const sidebarTitle = document.getElementById('sidebarTitle');
+            const navTexts = document.querySelectorAll('.nav-text');
+            
+            if (sidebar.classList.contains('sidebar-expanded')) {
+                sidebar.classList.remove('sidebar-expanded');
+                sidebar.classList.add('sidebar-collapsed');
+                mainContent.classList.remove('ml-[260px]');
+                mainContent.classList.add('ml-[80px]');
+                sidebarTitle.classList.add('hidden');
+                navTexts.forEach(text => text.classList.add('hidden'));
+            } else {
+                sidebar.classList.remove('sidebar-collapsed');
+                sidebar.classList.add('sidebar-expanded');
+                mainContent.classList.remove('ml-[80px]');
+                mainContent.classList.add('ml-[260px]');
+                sidebarTitle.classList.remove('hidden');
+                navTexts.forEach(text => text.classList.remove('hidden'));
+            }
+        }
+
+        // Show section
+        function showSection(section) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(section + 'Section').classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('bg-white', 'bg-opacity-20');
+            });
+            document.querySelector(`[data-section="${section}"]`).classList.add('bg-white', 'bg-opacity-20');
+        }
+
+        // Load Dashboard
+        function loadDashboard() {
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            const bills = JSON.parse(localStorage.getItem('hms_bills')) || [];
+            
+            const doctors = users.filter(u => u.role === 'doctor');
+            const patients = users.filter(u => u.role === 'patient');
+            
+            // Today's appointments
+            const today = new Date().toISOString().split('T')[0];
+            const todayAppointments = appointments.filter(a => a.date === today);
+            
+            // Calculate revenue
+            const totalRevenue = bills.reduce((sum, bill) => sum + parseFloat(bill.amount || 0), 0);
+            
+            document.getElementById('totalDoctors').textContent = doctors.length;
+            document.getElementById('totalPatients').textContent = patients.length;
+            document.getElementById('todayAppointments').textContent = todayAppointments.length;
+            document.getElementById('totalRevenue').textContent = '$' + totalRevenue.toLocaleString();
+            
+            // Recent appointments
+            const recentList = document.getElementById('recentAppointmentsList');
+            const recent = appointments.slice(-5).reverse();
+            
+            if (recent.length === 0) {
+                recentList.innerHTML = '<div class="text-center text-gray-500 py-8">No appointments yet</div>';
+            } else {
+                recentList.innerHTML = recent.map(apt => {
+                    const statusColors = {
+                        scheduled: 'bg-blue-100 text-blue-600',
+                        completed: 'bg-green-100 text-green-600',
+                        cancelled: 'bg-red-100 text-red-600'
+                    };
+                    return `
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                            <div class="flex-1">
+                                <div class="font-semibold text-gray-800">${apt.patientName}</div>
+                                <div class="text-sm text-gray-600">Dr. ${apt.doctorName} • ${apt.date} ${apt.time}</div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${statusColors[apt.status]}">${apt.status}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            // System alerts
+            const alertsContainer = document.getElementById('systemAlerts');
+            const alerts = [];
+            
+            // Check for low doctor count
+            if (doctors.length < 5) {
+                alerts.push({
+                    type: 'warning',
+                    message: 'Low doctor count. Consider hiring more staff.',
+                    icon: 'fas fa-user-md'
+                });
+            }
+            
+            // Check for pending bills
+            const pendingBills = bills.filter(bill => bill.status === 'pending').length;
+            if (pendingBills > 10) {
+                alerts.push({
+                    type: 'danger',
+                    message: `${pendingBills} pending bills need attention.`,
+                    icon: 'fas fa-money-bill-wave'
+                });
+            }
+            
+            // Check for system performance
+            if (appointments.length > 100) {
+                alerts.push({
+                    type: 'info',
+                    message: 'High appointment volume. System performing well.',
+                    icon: 'fas fa-chart-line'
+                });
+            }
+            
+            if (alerts.length === 0) {
+                alertsContainer.innerHTML = '<div class="text-center text-gray-500 py-4">No system alerts</div>';
+            } else {
+                alertsContainer.innerHTML = alerts.map(alert => `
+                    <div class="flex items-center p-3 rounded-lg ${alert.type === 'danger' ? 'bg-red-50' : alert.type === 'warning' ? 'bg-amber-50' : 'bg-blue-50'}">
+                        <i class="${alert.icon} ${alert.type === 'danger' ? 'text-red-500' : alert.type === 'warning' ? 'text-amber-500' : 'text-blue-500'} mr-3"></i>
+                        <span class="text-sm ${alert.type === 'danger' ? 'text-red-700' : alert.type === 'warning' ? 'text-amber-700' : 'text-blue-700'}">${alert.message}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Setup notifications
+        function setupNotifications() {
+            const messages = JSON.parse(localStorage.getItem('hms_messages')) || [];
+            const notifications = JSON.parse(localStorage.getItem('hms_notifications')) || [];
+            
+            // Count unread messages for admin
+            const unreadCount = messages.filter(msg => 
+                msg.recipientId === 'admin' && !msg.read
+            ).length;
+            
+            if (unreadCount > 0) {
+                document.getElementById('messageBadge').classList.remove('hidden');
+                document.getElementById('messageBadge').textContent = unreadCount;
+            }
+            
+            // Update notification count
+            if (notifications.length > 0) {
+                document.getElementById('notificationCount').classList.remove('hidden');
+                document.getElementById('notificationCount').textContent = notifications.length;
+            }
+            
+            // Populate notification panel
+            const notificationList = document.getElementById('notificationList');
+            if (notifications.length === 0) {
+                notificationList.innerHTML = '<div class="text-center text-gray-500 py-4">No notifications</div>';
+            } else {
+                notificationList.innerHTML = notifications.map(notif => `
+                    <div class="p-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-800">${notif.title}</span>
+                            <span class="text-xs text-gray-500">${new Date(notif.timestamp).toLocaleDateString()}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-1">${notif.message}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Toggle notifications panel
+        function toggleNotifications() {
+            const panel = document.getElementById('notificationPanel');
+            panel.classList.toggle('hidden');
+        }
+
+        // Clear all notifications
+        function clearAllNotifications() {
+            localStorage.setItem('hms_notifications', JSON.stringify([]));
+            document.getElementById('notificationCount').classList.add('hidden');
+            document.getElementById('notificationList').innerHTML = '<div class="text-center text-gray-500 py-4">No notifications</div>';
+            document.getElementById('notificationPanel').classList.add('hidden');
+        }
+
+        // Load Doctors
+        function loadDoctors() {
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const doctors = users.filter(u => u.role === 'doctor');
+            const tbody = document.getElementById('doctorsTableBody');
+            
+            if (doctors.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No doctors found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = doctors.map(doctor => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="text-2xl text-blue-500">${doctor.avatar || '<i class="fas fa-user-md"></i>'}</div>
+                            <div>
+                                <div class="font-semibold text-gray-800">${doctor.fullName}</div>
+                                <div class="text-sm text-gray-500">${doctor.qualification || 'MD'}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-700">${doctor.specialization}</td>
+                    <td class="px-6 py-4 text-gray-700">${doctor.experience}</td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-gray-700">${doctor.email}</div>
+                        <div class="text-sm text-gray-500">${doctor.phone}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 ${doctor.status === 'active' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'} rounded-full text-xs font-semibold">${doctor.status || 'active'}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button onclick='editDoctor(${JSON.stringify(doctor).replace(/'/g, "&apos;")})' class="px-3 py-1 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm flex items-center">
+                                <i class="fas fa-edit mr-1"></i> Edit
+                            </button>
+                            <button onclick='toggleDoctorStatus("${doctor.id}")' class="px-3 py-1 ${doctor.status === 'active' ? 'bg-amber-500 hover:bg-amber-600' : 'bg-green-500 hover:bg-green-600'} text-white rounded-lg transition text-sm flex items-center">
+                                <i class="fas ${doctor.status === 'active' ? 'fa-pause' : 'fa-play'} mr-1"></i> ${doctor.status === 'active' ? 'Deactivate' : 'Activate'}
+                            </button>
+                            <button onclick='deleteUser("${doctor.id}", "doctor")' class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 transition text-sm flex items-center">
+                                <i class="fas fa-trash mr-1"></i> Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Toggle doctor status
+        function toggleDoctorStatus(doctorId) {
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const doctorIndex = users.findIndex(u => u.id === doctorId);
+            
+            if (doctorIndex !== -1) {
+                users[doctorIndex].status = users[doctorIndex].status === 'active' ? 'inactive' : 'active';
+                localStorage.setItem('hms_users', JSON.stringify(users));
+                showToast('Success', `Doctor ${users[doctorIndex].status === 'active' ? 'activated' : 'deactivated'} successfully`, 'success');
+                loadDoctors();
+                loadDashboard();
+            }
+        }
+
+        // Filter Doctors
+        function filterDoctors() {
+            const search = document.getElementById('doctorSearch').value.toLowerCase();
+            const specFilter = document.getElementById('doctorSpecFilter').value;
+            const statusFilter = document.getElementById('doctorStatusFilter').value;
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            let doctors = users.filter(u => u.role === 'doctor');
+            
+            if (search) {
+                doctors = doctors.filter(d => 
+                    d.fullName.toLowerCase().includes(search) ||
+                    d.email.toLowerCase().includes(search) ||
+                    d.phone.includes(search)
+                );
+            }
+            
+            if (specFilter) {
+                doctors = doctors.filter(d => d.specialization === specFilter);
+            }
+            
+            if (statusFilter) {
+                doctors = doctors.filter(d => d.status === statusFilter);
+            }
+            
+            const tbody = document.getElementById('doctorsTableBody');
+            if (doctors.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No doctors found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = doctors.map(doctor => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="text-2xl text-blue-500">${doctor.avatar || '<i class="fas fa-user-md"></i>'}</div>
+                            <div>
+                                <div class="font-semibold text-gray-800">${doctor.fullName}</div>
+                                <div class="text-sm text-gray-500">${doctor.qualification || 'MD'}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-700">${doctor.specialization}</td>
+                    <td class="px-6 py-4 text-gray-700">${doctor.experience}</td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-gray-700">${doctor.email}</div>
+                        <div class="text-sm text-gray-500">${doctor.phone}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 ${doctor.status === 'active' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'} rounded-full text-xs font-semibold">${doctor.status || 'active'}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button onclick='editDoctor(${JSON.stringify(doctor).replace(/'/g, "&apos;")})' class="px-3 py-1 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm flex items-center">
+                                <i class="fas fa-edit mr-1"></i> Edit
+                            </button>
+                            <button onclick='toggleDoctorStatus("${doctor.id}")' class="px-3 py-1 ${doctor.status === 'active' ? 'bg-amber-500 hover:bg-amber-600' : 'bg-green-500 hover:bg-green-600'} text-white rounded-lg transition text-sm flex items-center">
+                                <i class="fas ${doctor.status === 'active' ? 'fa-pause' : 'fa-play'} mr-1"></i> ${doctor.status === 'active' ? 'Deactivate' : 'Activate'}
+                            </button>
+                            <button onclick='deleteUser("${doctor.id}", "doctor")' class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 transition text-sm flex items-center">
+                                <i class="fas fa-trash mr-1"></i> Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load Patients
+        function loadPatients() {
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const patients = users.filter(u => u.role === 'patient');
+            const tbody = document.getElementById('patientsTableBody');
+            
+            if (patients.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No patients found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = patients.map(patient => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="text-2xl text-emerald-500">${patient.avatar || '<i class="fas fa-user-injured"></i>'}</div>
+                            <div>
+                                <div class="font-semibold text-gray-800">${patient.fullName}</div>
+                                <div class="text-sm text-gray-500">ID: ${patient.id}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-700">${patient.age} / ${patient.gender}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 bg-red-100 text-red-600 rounded-full text-xs font-semibold">${patient.bloodGroup}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-gray-700">${patient.email}</div>
+                        <div class="text-sm text-gray-500">${patient.phone}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 ${patient.status === 'active' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'} rounded-full text-xs font-semibold">${patient.status || 'active'}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button onclick='editPatient(${JSON.stringify(patient).replace(/'/g, "&apos;")})' class="px-3 py-1 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm flex items-center">
+                                <i class="fas fa-edit mr-1"></i> Edit
+                            </button>
+                            <button onclick='viewPatientHistory("${patient.id}")' class="px-3 py-1 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition text-sm flex items-center">
+                                <i class="fas fa-history mr-1"></i> History
+                            </button>
+                            <button onclick='deleteUser("${patient.id}", "patient")' class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 transition text-sm flex items-center">
+                                <i class="fas fa-trash mr-1"></i> Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // View patient history
+        function viewPatientHistory(patientId) {
+            showSection('reports');
+            document.getElementById('patientHistoryFilter').value = patientId;
+            loadPatientHistory();
+        }
+
+        // Load Appointments
+        function loadAppointments() {
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            const tbody = document.getElementById('appointmentsTableBody');
+            
+            // Populate doctor filter
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const doctors = users.filter(u => u.role === 'doctor');
+            const doctorFilter = document.getElementById('appointmentDoctorFilter');
+            doctorFilter.innerHTML = '<option value="">All Doctors</option>' + 
+                doctors.map(d => `<option value="${d.id}">${d.fullName}</option>`).join('');
+            
+            if (appointments.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No appointments found</td></tr>';
+                return;
+            }
+            
+            const statusColors = {
+                scheduled: 'bg-blue-100 text-blue-600',
+                completed: 'bg-green-100 text-green-600',
+                cancelled: 'bg-red-100 text-red-600'
+            };
+            
+            tbody.innerHTML = appointments.map(apt => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-gray-800">${apt.patientName}</div>
+                        <div class="text-sm text-gray-500">${apt.patientPhone || ''}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-gray-800">${apt.doctorName}</div>
+                        <div class="text-sm text-gray-500">${apt.specialization || ''}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-gray-700">${apt.date}</div>
+                        <div class="text-sm text-gray-500">${apt.time}</div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-700">${apt.reason || 'Consultation'}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${statusColors[apt.status]}">${apt.status}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <button onclick='deleteAppointment("${apt.id}")' class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 transition text-sm flex items-center">
+                            <i class="fas fa-trash mr-1"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Export appointments
+        function exportAppointments() {
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            if (appointments.length === 0) {
+                showToast('Info', 'No appointments to export', 'info');
+                return;
+            }
+            
+            // Create CSV content
+            let csvContent = "Patient,Doctor,Date,Time,Reason,Status\n";
+            appointments.forEach(apt => {
+                csvContent += `"${apt.patientName}","${apt.doctorName}","${apt.date}","${apt.time}","${apt.reason}","${apt.status}"\n`;
+            });
+            
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'appointments.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Success', 'Appointments exported successfully', 'success');
+        }
+
+        // Filter Appointments
+        function filterAppointments() {
+            const statusFilter = document.getElementById('appointmentStatusFilter').value;
+            const dateFilter = document.getElementById('appointmentDateFilter').value;
+            const doctorFilter = document.getElementById('appointmentDoctorFilter').value;
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            let filtered = [...appointments];
+            
+            if (statusFilter) {
+                filtered = filtered.filter(a => a.status === statusFilter);
+            }
+            
+            if (dateFilter) {
+                filtered = filtered.filter(a => a.date === dateFilter);
+            }
+            
+            if (doctorFilter) {
+                filtered = filtered.filter(a => a.doctorId === doctorFilter);
+            }
+            
+            const tbody = document.getElementById('appointmentsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No appointments found</td></tr>';
+                return;
+            }
+            
+            const statusColors = {
+                scheduled: 'bg-blue-100 text-blue-600',
+                completed: 'bg-green-100 text-green-600',
+                cancelled: 'bg-red-100 text-red-600'
+            };
+            
+            tbody.innerHTML = filtered.map(apt => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-gray-800">${apt.patientName}</div>
+                        <div class="text-sm text-gray-500">${apt.patientPhone || ''}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-gray-800">${apt.doctorName}</div>
+                        <div class="text-sm text-gray-500">${apt.specialization || ''}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-gray-700">${apt.date}</div>
+                        <div class="text-sm text-gray-500">${apt.time}</div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-700">${apt.reason || 'Consultation'}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${statusColors[apt.status]}">${apt.status}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <button onclick='deleteAppointment("${apt.id}")' class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 transition text-sm flex items-center">
+                            <i class="fas fa-trash mr-1"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load Billing
+        function loadBilling() {
+            const bills = JSON.parse(localStorage.getItem('hms_bills')) || [];
+            
+            // Calculate billing summary
+            const totalRevenue = bills.reduce((sum, bill) => sum + parseFloat(bill.amount || 0), 0);
+            const paidAmount = bills
+                .filter(bill => bill.status === 'paid')
+                .reduce((sum, bill) => sum + parseFloat(bill.amount || 0), 0);
+            const pendingAmount = bills
+                .filter(bill => bill.status === 'pending')
+                .reduce((sum, bill) => sum + parseFloat(bill.amount || 0), 0);
+            const overdueAmount = bills
+                .filter(bill => bill.status === 'overdue')
+                .reduce((sum, bill) => sum + parseFloat(bill.amount || 0), 0);
+            
+            document.getElementById('billingTotalRevenue').textContent = '$' + totalRevenue.toLocaleString();
+            document.getElementById('billingPaid').textContent = '$' + paidAmount.toLocaleString();
+            document.getElementById('billingPending').textContent = '$' + pendingAmount.toLocaleString();
+            document.getElementById('billingOverdue').textContent = '$' + overdueAmount.toLocaleString();
+            
+            // Populate billing table
+            const tbody = document.getElementById('billingTableBody');
+            
+            if (bills.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No billing records found</td></tr>';
+                return;
+            }
+            
+            const statusColors = {
+                paid: 'bg-green-100 text-green-600',
+                pending: 'bg-amber-100 text-amber-600',
+                overdue: 'bg-red-100 text-red-600'
+            };
+            
+            tbody.innerHTML = bills.map(bill => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 font-semibold text-gray-800">${bill.invoiceNumber}</td>
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-gray-800">${bill.patientName}</div>
+                        <div class="text-sm text-gray-500">${bill.patientId}</div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-700">${bill.date}</td>
+                    <td class="px-6 py-4 font-semibold text-gray-800">$${parseFloat(bill.amount).toLocaleString()}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${statusColors[bill.status]}">${bill.status}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button onclick='viewInvoice("${bill.id}")' class="px-3 py-1 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm flex items-center">
+                                <i class="fas fa-eye mr-1"></i> View
+                            </button>
+                            <button onclick='updateBillStatus("${bill.id}")' class="px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-sm flex items-center">
+                                <i class="fas fa-check mr-1"></i> Mark Paid
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Generate invoice
+        function generateInvoice() {
+            // In a real application, this would open a modal to create an invoice
+            // For demo purposes, we'll create a sample invoice
+            const bills = JSON.parse(localStorage.getItem('hms_bills')) || [];
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const patients = users.filter(u => u.role === 'patient');
+            
+            if (patients.length === 0) {
+                showToast('Error', 'No patients available to generate invoice for', 'error');
+                return;
+            }
+            
+            const patient = patients[0]; // Use first patient for demo
+            const newInvoice = {
+                id: 'bill_' + Date.now(),
+                invoiceNumber: 'INV-' + Date.now(),
+                patientId: patient.id,
+                patientName: patient.fullName,
+                date: new Date().toISOString().split('T')[0],
+                amount: (Math.random() * 500 + 50).toFixed(2),
+                status: 'pending',
+                items: [
+                    { description: 'Consultation Fee', amount: 100 },
+                    { description: 'Lab Tests', amount: 75 },
+                    { description: 'Medication', amount: 25 }
+                ]
+            };
+            
+            bills.push(newInvoice);
+            localStorage.setItem('hms_bills', JSON.stringify(bills));
+            
+            showToast('Success', 'Invoice generated successfully', 'success');
+            loadBilling();
+        }
+
+        // View invoice
+        function viewInvoice(billId) {
+            const bills = JSON.parse(localStorage.getItem('hms_bills')) || [];
+            const bill = bills.find(b => b.id === billId);
+            
+            if (bill) {
+                // In a real application, this would open a modal with invoice details
+                alert(`Invoice Details:\n\nPatient: ${bill.patientName}\nAmount: $${bill.amount}\nStatus: ${bill.status}\nDate: ${bill.date}`);
+            }
+        }
+
+        // Update bill status
+        function updateBillStatus(billId) {
+            const bills = JSON.parse(localStorage.getItem('hms_bills')) || [];
+            const billIndex = bills.findIndex(b => b.id === billId);
+            
+            if (billIndex !== -1) {
+                bills[billIndex].status = 'paid';
+                localStorage.setItem('hms_bills', JSON.stringify(bills));
+                showToast('Success', 'Bill marked as paid', 'success');
+                loadBilling();
+                loadDashboard();
+            }
+        }
+
+        // Load Reports
+        function loadReports() {
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const doctors = users.filter(u => u.role === 'doctor');
+            
+            // Appointment Stats
+            const statuses = {
+                scheduled: appointments.filter(a => a.status === 'scheduled').length,
+                completed: appointments.filter(a => a.status === 'completed').length,
+                cancelled: appointments.filter(a => a.status === 'cancelled').length
+            };
+            
+            const appointmentStatsDiv = document.getElementById('appointmentStats');
+            appointmentStatsDiv.innerHTML = `
+                <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                    <span class="text-gray-700 font-semibold">Scheduled</span>
+                    <span class="text-2xl font-bold text-blue-600">${statuses.scheduled}</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                    <span class="text-gray-700 font-semibold">Completed</span>
+                    <span class="text-2xl font-bold text-green-600">${statuses.completed}</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                    <span class="text-gray-700 font-semibold">Cancelled</span>
+                    <span class="text-2xl font-bold text-red-600">${statuses.cancelled}</span>
+                </div>
+            `;
+            
+            // Doctor Stats
+            const specializations = {};
+            doctors.forEach(d => {
+                specializations[d.specialization] = (specializations[d.specialization] || 0) + 1;
+            });
+            
+            const doctorStatsDiv = document.getElementById('doctorStats');
+            doctorStatsDiv.innerHTML = Object.entries(specializations).map(([spec, count]) => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <span class="text-gray-700 font-semibold">${spec}</span>
+                    <span class="text-2xl font-bold text-indigo-600">${count}</span>
+                </div>
+            `).join('') || '<div class="text-center text-gray-500 py-4">No data available</div>';
+            
+            // Populate patient history filter
+            const patients = users.filter(u => u.role === 'patient');
+            const patientFilter = document.getElementById('patientHistoryFilter');
+            patientFilter.innerHTML = '<option value="">Select Patient</option>' + 
+                patients.map(p => `<option value="${p.id}">${p.fullName}</option>`).join('');
+        }
+
+        // Load patient history
+        function loadPatientHistory() {
+            const patientId = document.getElementById('patientHistoryFilter').value;
+            const content = document.getElementById('patientHistoryContent');
+            
+            if (!patientId) {
+                content.innerHTML = '<div class="text-center text-gray-500 py-8">Select a patient to view their medical history</div>';
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+            const reports = JSON.parse(localStorage.getItem('hms_reports')) || [];
+            const bills = JSON.parse(localStorage.getItem('hms_bills')) || [];
+            
+            const patient = users.find(u => u.id === patientId);
+            const patientAppointments = appointments.filter(a => a.patientId === patientId);
+            const patientReports = reports.filter(r => r.patientId === patientId);
+            const patientBills = bills.filter(b => b.patientId === patientId);
+            
+            let historyHTML = `
+                <div class="mb-6 p-4 bg-blue-50 rounded-lg">
+                    <h4 class="font-bold text-gray-800 mb-2">Patient Information</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div><span class="text-gray-600">Name:</span> <span class="font-semibold">${patient.fullName}</span></div>
+                        <div><span class="text-gray-600">Age:</span> <span class="font-semibold">${patient.age}</span></div>
+                        <div><span class="text-gray-600">Gender:</span> <span class="font-semibold">${patient.gender}</span></div>
+                        <div><span class="text-gray-600">Blood Group:</span> <span class="font-semibold">${patient.bloodGroup}</span></div>
+                    </div>
+                </div>
+            `;
+            
+            // Appointments history
+            historyHTML += `
+                <div class="mb-6">
+                    <h4 class="font-bold text-gray-800 mb-3">Appointment History</h4>
+            `;
+            
+            if (patientAppointments.length === 0) {
+                historyHTML += '<p class="text-gray-500 text-center py-4">No appointment history</p>';
+            } else {
+                historyHTML += `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-4 py-2 text-left">Date</th>
+                                    <th class="px-4 py-2 text-left">Doctor</th>
+                                    <th class="px-4 py-2 text-left">Reason</th>
+                                    <th class="px-4 py-2 text-left">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${patientAppointments.map(apt => `
+                                    <tr class="border-b border-gray-200">
+                                        <td class="px-4 py-2">${apt.date} ${apt.time}</td>
+                                        <td class="px-4 py-2">${apt.doctorName}</td>
+                                        <td class="px-4 py-2">${apt.reason}</td>
+                                        <td class="px-4 py-2">
+                                            <span class="px-2 py-1 rounded-full text-xs ${
+                                                apt.status === 'completed' ? 'bg-green-100 text-green-600' : 
+                                                apt.status === 'scheduled' ? 'bg-blue-100 text-blue-600' : 
+                                                'bg-red-100 text-red-600'
+                                            }">${apt.status}</span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            
+            historyHTML += '</div>';
+            
+            // Medical reports
+            historyHTML += `
+                <div class="mb-6">
+                    <h4 class="font-bold text-gray-800 mb-3">Medical Reports</h4>
+            `;
+            
+            if (patientReports.length === 0) {
+                historyHTML += '<p class="text-gray-500 text-center py-4">No medical reports</p>';
+            } else {
+                historyHTML += `
+                    <div class="space-y-3">
+                        ${patientReports.map(report => `
+                            <div class="p-3 border border-gray-200 rounded-lg">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h5 class="font-semibold text-gray-800">${report.reportType || 'Medical Report'}</h5>
+                                        <p class="text-sm text-gray-600">By ${report.doctorName} • ${new Date(report.createdAt).toLocaleDateString()}</p>
+                                    </div>
+                                    <button onclick='viewReport("${report.id}")' class="px-3 py-1 bg-blue-500 text-white rounded text-xs hover:bg-blue-600">View</button>
+                                </div>
+                                <p class="text-sm text-gray-700 mt-2">${report.diagnosis.substring(0, 100)}...</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            historyHTML += '</div>';
+            
+            // Billing history
+            historyHTML += `
+                <div>
+                    <h4 class="font-bold text-gray-800 mb-3">Billing History</h4>
+            `;
+            
+            if (patientBills.length === 0) {
+                historyHTML += '<p class="text-gray-500 text-center py-4">No billing history</p>';
+            } else {
+                historyHTML += `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-4 py-2 text-left">Invoice #</th>
+                                    <th class="px-4 py-2 text-left">Date</th>
+                                    <th class="px-4 py-2 text-left">Amount</th>
+                                    <th class="px-4 py-2 text-left">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${patientBills.map(bill => `
+                                    <tr class="border-b border-gray-200">
+                                        <td class="px-4 py-2">${bill.invoiceNumber}</td>
+                                        <td class="px-4 py-2">${bill.date}</td>
+                                        <td class="px-4 py-2">$${parseFloat(bill.amount).toLocaleString()}</td>
+                                        <td class="px-4 py-2">
+                                            <span class="px-2 py-1 rounded-full text-xs ${
+                                                bill.status === 'paid' ? 'bg-green-100 text-green-600' : 
+                                                bill.status === 'pending' ? 'bg-amber-100 text-amber-600' : 
+                                                'bg-red-100 text-red-600'
+                                            }">${bill.status}</span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            
+            historyHTML += '</div>';
+            
+            content.innerHTML = historyHTML;
+        }
+
+        // Generate report
+        function generateReport(type) {
+            let reportContent = '';
+            let reportTitle = '';
+            
+            if (type === 'financial') {
+                const bills = JSON.parse(localStorage.getItem('hms_bills')) || [];
+                const totalRevenue = bills.reduce((sum, bill) => sum + parseFloat(bill.amount || 0), 0);
+                const paidAmount = bills
+                    .filter(bill => bill.status === 'paid')
+                    .reduce((sum, bill) => sum + parseFloat(bill.amount || 0), 0);
+                const pendingAmount = bills
+                    .filter(bill => bill.status === 'pending')
+                    .reduce((sum, bill) => sum + parseFloat(bill.amount || 0), 0);
+                
+                reportTitle = 'Financial Report';
+                reportContent = `
+                    Financial Report - ${new Date().toLocaleDateString()}
+                    
+                    Total Revenue: $${totalRevenue.toLocaleString()}
+                    Paid Amount: $${paidAmount.toLocaleString()}
+                    Pending Amount: $${pendingAmount.toLocaleString()}
+                    
+                    Breakdown by Status:
+                    ${bills.map(bill => `
+                      - ${bill.invoiceNumber}: $${parseFloat(bill.amount).toLocaleString()} (${bill.status})
+                    `).join('')}
+                `;
+            } else if (type === 'appointments') {
+                const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+                const scheduled = appointments.filter(a => a.status === 'scheduled').length;
+                const completed = appointments.filter(a => a.status === 'completed').length;
+                const cancelled = appointments.filter(a => a.status === 'cancelled').length;
+                
+                reportTitle = 'Appointments Report';
+                reportContent = `
+                    Appointments Report - ${new Date().toLocaleDateString()}
+                    
+                    Total Appointments: ${appointments.length}
+                    Scheduled: ${scheduled}
+                    Completed: ${completed}
+                    Cancelled: ${cancelled}
+                    
+                    Recent Appointments:
+                    ${appointments.slice(-10).map(apt => `
+                      - ${apt.patientName} with Dr. ${apt.doctorName} on ${apt.date} (${apt.status})
+                    `).join('')}
+                `;
+            }
+            
+            // Create download link
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${reportTitle.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Success', `${reportTitle} generated successfully`, 'success');
+        }
+
+        // Load Messages
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('hms_messages')) || [];
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            
+            // Group messages by conversation (doctor-patient pairs)
+            const conversations = {};
+            messages.forEach(msg => {
+                const key = [msg.senderId, msg.recipientId].sort().join('_');
+                if (!conversations[key]) {
+                    conversations[key] = {
+                        participants: [msg.senderId, msg.recipientId],
+                        messages: [],
+                        lastMessage: msg.timestamp
+                    };
+                }
+                conversations[key].messages.push(msg);
+                // Update last message timestamp if this message is newer
+                if (new Date(msg.timestamp) > new Date(conversations[key].lastMessage)) {
+                    conversations[key].lastMessage = msg.timestamp;
+                }
+            });
+            
+            // Sort conversations by last message timestamp
+            const sortedConversations = Object.values(conversations).sort((a, b) => 
+                new Date(b.lastMessage) - new Date(a.lastMessage)
+            );
+            
+            const conversationsList = document.getElementById('conversationsList');
+            
+            if (sortedConversations.length === 0) {
+                conversationsList.innerHTML = '<div class="text-center text-gray-500 py-4">No conversations</div>';
+                return;
+            }
+            
+            conversationsList.innerHTML = sortedConversations.map(conv => {
+                // Get participant names
+                const participantNames = conv.participants.map(id => {
+                    const user = users.find(u => u.id === id);
+                    return user ? user.fullName : 'Unknown User';
+                }).join(' & ');
+                
+                // Get last message preview
+                const lastMessage = conv.messages[conv.messages.length - 1];
+                const preview = lastMessage.content.length > 50 ? 
+                    lastMessage.content.substring(0, 50) + '...' : lastMessage.content;
+                
+                return `
+                    <div class="p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer" onclick="openConversation(['${conv.participants[0]}', '${conv.participants[1]}'])">
+                        <div class="font-semibold text-gray-800">${participantNames}</div>
+                        <div class="text-sm text-gray-600 truncate">${preview}</div>
+                        <div class="text-xs text-gray-500 mt-1">${new Date(lastMessage.timestamp).toLocaleDateString()}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Open conversation
+        function openConversation(participants) {
+            const messages = JSON.parse(localStorage.getItem('hms_messages')) || [];
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            
+            // Filter messages for this conversation
+            const conversationMessages = messages.filter(msg => 
+                participants.includes(msg.senderId) && participants.includes(msg.recipientId)
+            ).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            // Get participant names
+            const participantNames = participants.map(id => {
+                const user = users.find(u => u.id === id);
+                return user ? user.fullName : 'Unknown User';
+            }).join(' & ');
+            
+            // Update UI
+            document.getElementById('conversationTitle').textContent = participantNames;
+            document.getElementById('selectedConversation').classList.remove('hidden');
+            document.getElementById('noConversationSelected').classList.add('hidden');
+            
+            // Display messages
+            const messageThread = document.getElementById('messageThread');
+            messageThread.innerHTML = conversationMessages.map(msg => {
+                const sender = users.find(u => u.id === msg.senderId);
+                const isAdmin = msg.senderId === 'admin';
+                
+                return `
+                    <div class="flex ${isAdmin ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${isAdmin ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800'}">
+                            <div class="text-sm font-semibold">${sender ? sender.fullName : 'Unknown'}</div>
+                            <div class="mt-1">${msg.content}</div>
+                            <div class="text-xs mt-1 ${isAdmin ? 'text-blue-100' : 'text-gray-500'}">${new Date(msg.timestamp).toLocaleString()}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Scroll to bottom
+            messageThread.scrollTop = messageThread.scrollHeight;
+        }
+
+        // Close conversation
+        function closeConversation() {
+            document.getElementById('selectedConversation').classList.add('hidden');
+            document.getElementById('noConversationSelected').classList.remove('hidden');
+        }
+
+        // View report
+        function viewReport(reportId) {
+            const reports = JSON.parse(localStorage.getItem('hms_reports')) || [];
+            const report = reports.find(r => r.id === reportId);
+            
+            if (report) {
+                // In a real application, this would open a modal with report details
+                alert(`Medical Report:\n\nPatient: ${report.patientName}\nDoctor: ${report.doctorName}\nDiagnosis: ${report.diagnosis}\nDate: ${new Date(report.createdAt).toLocaleDateString()}`);
+            }
+        }
+
+        // Doctor Modal Functions
+        function openAddDoctorModal() {
+            document.getElementById('doctorModalTitle').textContent = 'Add New Doctor';
+            document.getElementById('doctorForm').reset();
+            document.getElementById('doctorId').value = '';
+            document.getElementById('doctorPassword').required = true;
+            document.getElementById('doctorPasswordField').querySelector('label').innerHTML = 'Password *';
+            document.getElementById('doctorModal').classList.remove('hidden');
+        }
+
+        function closeDoctorModal() {
+            document.getElementById('doctorModal').classList.add('hidden');
+        }
+
+        function editDoctor(doctor) {
+            document.getElementById('doctorModalTitle').textContent = 'Edit Doctor';
+            document.getElementById('doctorId').value = doctor.id;
+            document.getElementById('doctorName').value = doctor.fullName;
+            document.getElementById('doctorUsername').value = doctor.username;
+            document.getElementById('doctorEmail').value = doctor.email;
+            document.getElementById('doctorPhone').value = doctor.phone;
+            document.getElementById('doctorSpecialization').value = doctor.specialization;
+            document.getElementById('doctorExperience').value = doctor.experience;
+            document.getElementById('doctorQualification').value = doctor.qualification || '';
+            document.getElementById('doctorFee').value = doctor.consultationFee || '100';
+            document.getElementById('doctorPassword').required = false;
+            document.getElementById('doctorPasswordField').querySelector('label').innerHTML = 'Password <span class="text-sm text-gray-500">(leave empty to keep current)</span>';
+            document.getElementById('doctorModal').classList.remove('hidden');
+        }
+
+        function saveDoctorForm(e) {
+            e.preventDefault();
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const doctorId = document.getElementById('doctorId').value;
+            const username = document.getElementById('doctorUsername').value.trim();
+            
+            // Check username uniqueness
+            const existingUser = users.find(u => u.username === username && u.id !== doctorId);
+            if (existingUser) {
+                showToast('Error', 'Username already exists', 'error');
+                return;
+            }
+            
+            if (doctorId) {
+                // Edit existing doctor
+                const index = users.findIndex(u => u.id === doctorId);
+                if (index !== -1) {
+                    users[index].fullName = document.getElementById('doctorName').value.trim();
+                    users[index].username = username;
+                    users[index].email = document.getElementById('doctorEmail').value.trim();
+                    users[index].phone = document.getElementById('doctorPhone').value.trim();
+                    users[index].specialization = document.getElementById('doctorSpecialization').value;
+                    users[index].experience = document.getElementById('doctorExperience').value.trim();
+                    users[index].qualification = document.getElementById('doctorQualification').value.trim();
+                    users[index].consultationFee = document.getElementById('doctorFee').value;
+                    
+                    const newPassword = document.getElementById('doctorPassword').value;
+                    if (newPassword) {
+                        users[index].password = newPassword;
+                    }
+                    
+                    localStorage.setItem('hms_users', JSON.stringify(users));
+                    showToast('Success', 'Doctor updated successfully', 'success');
+                }
+            } else {
+                // Add new doctor
+                const newDoctor = {
+                    id: 'user_' + Date.now(),
+                    username: username,
+                    password: document.getElementById('doctorPassword').value,
+                    role: 'doctor',
+                    fullName: document.getElementById('doctorName').value.trim(),
+                    email: document.getElementById('doctorEmail').value.trim(),
+                    phone: document.getElementById('doctorPhone').value.trim(),
+                    specialization: document.getElementById('doctorSpecialization').value,
+                    experience: document.getElementById('doctorExperience').value.trim(),
+                    qualification: document.getElementById('doctorQualification').value.trim(),
+                    consultationFee: document.getElementById('doctorFee').value,
+                    rating: '5.0',
+                    totalPatients: '0',
+                    avatar: '<i class="fas fa-user-md"></i>',
+                    status: 'active',
+                    createdAt: new Date().toISOString(),
+                    lastLogin: new Date().toISOString()
+                };
+                
+                users.push(newDoctor);
+                localStorage.setItem('hms_users', JSON.stringify(users));
+                showToast('Success', 'Doctor added successfully', 'success');
+            }
+            
+            closeDoctorModal();
+            loadDoctors();
+            loadDashboard();
+        }
+
+        // Patient Modal Functions
+        function openAddPatientModal() {
+            document.getElementById('patientModalTitle').textContent = 'Add New Patient';
+            document.getElementById('patientForm').reset();
+            document.getElementById('patientId').value = '';
+            document.getElementById('patientPassword').required = true;
+            document.getElementById('patientPasswordField').querySelector('label').innerHTML = 'Password *';
+            document.getElementById('patientModal').classList.remove('hidden');
+        }
+
+        function closePatientModal() {
+            document.getElementById('patientModal').classList.add('hidden');
+        }
+
+        function editPatient(patient) {
+            document.getElementById('patientModalTitle').textContent = 'Edit Patient';
+            document.getElementById('patientId').value = patient.id;
+            document.getElementById('patientName').value = patient.fullName;
+            document.getElementById('patientUsername').value = patient.username;
+            document.getElementById('patientEmail').value = patient.email;
+            document.getElementById('patientPhone').value = patient.phone;
+            document.getElementById('patientAge').value = patient.age;
+            document.getElementById('patientGender').value = patient.gender;
+            document.getElementById('patientBloodGroup').value = patient.bloodGroup;
+            document.getElementById('patientAddress').value = patient.address || '';
+            document.getElementById('patientInsurance').value = patient.insuranceId || '';
+            document.getElementById('patientPassword').required = false;
+            document.getElementById('patientPasswordField').querySelector('label').innerHTML = 'Password <span class="text-sm text-gray-500">(leave empty to keep current)</span>';
+            document.getElementById('patientModal').classList.remove('hidden');
+        }
+
+        function savePatientForm(e) {
+            e.preventDefault();
+            const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+            const patientId = document.getElementById('patientId').value;
+            const username = document.getElementById('patientUsername').value.trim();
+            
+            // Check username uniqueness
+            const existingUser = users.find(u => u.username === username && u.id !== patientId);
+            if (existingUser) {
+                showToast('Error', 'Username already exists', 'error');
+                return;
+            }
+            
+            if (patientId) {
+                // Edit existing patient
+                const index = users.findIndex(u => u.id === patientId);
+                if (index !== -1) {
+                    users[index].fullName = document.getElementById('patientName').value.trim();
+                    users[index].username = username;
+                    users[index].email = document.getElementById('patientEmail').value.trim();
+                    users[index].phone = document.getElementById('patientPhone').value.trim();
+                    users[index].age = document.getElementById('patientAge').value;
+                    users[index].gender = document.getElementById('patientGender').value;
+                    users[index].bloodGroup = document.getElementById('patientBloodGroup').value;
+                    users[index].address = document.getElementById('patientAddress').value.trim();
+                    users[index].insuranceId = document.getElementById('patientInsurance').value.trim();
+                    
+                    const newPassword = document.getElementById('patientPassword').value;
+                    if (newPassword) {
+                        users[index].password = newPassword;
+                    }
+                    
+                    localStorage.setItem('hms_users', JSON.stringify(users));
+                    showToast('Success', 'Patient updated successfully', 'success');
+                }
+            } else {
+                // Add new patient
+                const gender = document.getElementById('patientGender').value;
+                const newPatient = {
+                    id: 'user_' + Date.now(),
+                    username: username,
+                    password: document.getElementById('patientPassword').value,
+                    role: 'patient',
+                    fullName: document.getElementById('patientName').value.trim(),
+                    email: document.getElementById('patientEmail').value.trim(),
+                    phone: document.getElementById('patientPhone').value.trim(),
+                    age: document.getElementById('patientAge').value,
+                    gender: gender,
+                    bloodGroup: document.getElementById('patientBloodGroup').value,
+                    address: document.getElementById('patientAddress').value.trim(),
+                    insuranceId: document.getElementById('patientInsurance').value.trim(),
+                    avatar: gender === 'Female' ? '<i class="fas fa-female"></i>' : '<i class="fas fa-male"></i>',
+                    medicalHistory: 'None',
+                    allergies: 'None',
+                    status: 'active',
+                    createdAt: new Date().toISOString(),
+                    lastLogin: new Date().toISOString()
+                };
+                
+                users.push(newPatient);
+                localStorage.setItem('hms_users', JSON.stringify(users));
+                showToast('Success', 'Patient added successfully', 'success');
+            }
+            
+            closePatientModal();
+            loadPatients();
+            loadDashboard();
+        }
+
+        // Delete Functions
+        function deleteUser(userId, type) {
+            deleteTarget = { id: userId, type: type };
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        function deleteAppointment(aptId) {
+            deleteTarget = { id: aptId, type: 'appointment' };
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.add('hidden');
+            deleteTarget = null;
+        }
+
+        function confirmDelete() {
+            if (!deleteTarget) return;
+            
+            if (deleteTarget.type === 'appointment') {
+                const appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+                const filtered = appointments.filter(a => a.id !== deleteTarget.id);
+                localStorage.setItem('hms_appointments', JSON.stringify(filtered));
+                loadAppointments();
+                loadDashboard();
+                showToast('Success', 'Appointment deleted successfully', 'success');
+            } else {
+                const users = JSON.parse(localStorage.getItem('hms_users')) || [];
+                const filtered = users.filter(u => u.id !== deleteTarget.id);
+                localStorage.setItem('hms_users', JSON.stringify(filtered));
+                
+                if (deleteTarget.type === 'doctor') {
+                    loadDoctors();
+                } else {
+                    loadPatients();
+                }
+                loadDashboard();
+                showToast('Success', `${deleteTarget.type} deleted successfully`, 'success');
+            }
+            
+            closeDeleteModal();
+        }
+
+        // Logout
+        function handleLogout() {
+            localStorage.removeItem('hms_currentUser');
+            window.location.href = 'index.html';
+        }
+
+        // Toast notification
+        function showToast(title, message, type) {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            toastIcon.textContent = icons[type] || icons.info;
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            init();
+        });
+    </script>
+</body>
+</html>
